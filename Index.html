@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Lotus 1280 — Start Line & Time-to-Line Cockpit Calculator</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & HIGH-CONTRAST MARINE PALETTE (NIGHT/COCKPIT & DAYLIGHT)
+       ========================================================================== */
+    :root {
+      --bg-app: #070b12;
+      --bg-panel: #0f1724;
+      --bg-card: #162133;
+      --bg-input: #0a101a;
+      --border-subtle: #25354d;
+      --border-strong: #3b5378;
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --accent-blue: #38bdf8;
+      --accent-green: #10b981;
+      --accent-green-bg: rgba(16, 185, 129, 0.16);
+      --accent-amber: #f59e0b;
+      --accent-amber-bg: rgba(245, 158, 11, 0.18);
+      --accent-red: #ef4444;
+      --accent-red-bg: rgba(239, 68, 68, 0.2);
+
+      --port-pin: #ff3b30;
+      --stbd-boat: #30d158;
+      --boat-cyan: #00e5ff;
+
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    body.daylight {
+      --bg-app: #e2e8f0;
+      --bg-panel: #f8fafc;
+      --bg-card: #ffffff;
+      --bg-input: #f1f5f9;
+      --border-subtle: #cbd5e1;
+      --border-strong: #64748b;
+
+      --text-primary: #090d16;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+
+      --accent-blue: #0284c7;
+      --accent-green: #047857;
+      --accent-green-bg: #d1fae5;
+      --accent-amber: #b45309;
+      --accent-amber-bg: #fef3c7;
+      --accent-red: #b91c1c;
+      --accent-red-bg: #fee2e2;
+
+      --port-pin: #dc2626;
+      --stbd-boat: #15803d;
+      --boat-cyan: #0369a1;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      line-height: 1.35;
+      overflow-x: hidden;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* ==========================================================================
+       TOP HEADER BAR
+       ========================================================================== */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border-bottom: 2px solid var(--border-subtle);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      background: var(--accent-blue);
+      color: #04101f;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      padding: 4px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    body.daylight .brand-badge {
+      color: #ffffff;
+    }
+
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.01em;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .gps-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .gps-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--accent-amber);
+    }
+    .gps-dot.live { background: var(--accent-green); box-shadow: 0 0 8px var(--accent-green); }
+    .gps-dot.sim { background: var(--accent-blue); }
+    .gps-dot.err { background: var(--accent-red); }
+
+    /* ==========================================================================
+       BUTTONS & TOUCH TARGETS (OVERSIZED FOR WET COCKPIT FINGERS)
+       ========================================================================== */
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      padding: 10px 14px;
+      min-height: 44px;
+      font-size: 0.92rem;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    button.btn-primary {
+      background: var(--accent-blue);
+      color: #031324;
+      border-color: var(--accent-blue);
+    }
+    body.daylight button.btn-primary { color: #ffffff; }
+
+    button.btn-green {
+      background: var(--accent-green);
+      color: #031a11;
+      border-color: var(--accent-green);
+    }
+    body.daylight button.btn-green { color: #ffffff; }
+
+    button.btn-amber {
+      background: var(--accent-amber);
+      color: #1c1002;
+      border-color: var(--accent-amber);
+    }
+    body.daylight button.btn-amber { color: #ffffff; }
+
+    button.btn-red {
+      background: var(--accent-red);
+      color: #ffffff;
+      border-color: var(--accent-red);
+    }
+
+    button.btn-sm {
+      min-height: 38px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* ==========================================================================
+       MAIN LAYOUT GRID
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 960px) {
+      .container {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+      }
+      .span-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .card {
+      background: var(--bg-panel);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .card-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       HERO TACTICAL DASHBOARD (COUNTDOWN + BURN / MAKE-UP BANNER)
+       ========================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .hero-grid {
+        grid-template-columns: 1fr 1.25fr;
+      }
+    }
+
+    .timer-box {
+      background: var(--bg-card);
+      border: 2px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .timer-label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .countdown-display {
+      font-family: var(--font-mono);
+      font-size: clamp(2.8rem, 7vw, 4.3rem);
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      margin: 8px 0;
+      color: var(--text-primary);
+    }
+
+    .countdown-display.urgent {
+      color: var(--accent-amber);
+    }
+
+    .countdown-display.started {
+      color: var(--accent-green);
+    }
+
+    .sync-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* VERDICT / TIME-TO-BURN BOX */
+    .verdict-box {
+      border-radius: var(--radius-md);
+      padding: 16px;
+      border: 2.5px solid var(--border-strong);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .verdict-box.state-early {
+      background: var(--accent-amber-bg);
+      border-color: var(--accent-amber);
+    }
+
+    .verdict-box.state-ocs {
+      background: var(--accent-red-bg);
+      border-color: var(--accent-red);
+    }
+
+    .verdict-box.state-late {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: var(--accent-blue);
+    }
+
+    .verdict-box.state-ontime {
+      background: var(--accent-green-bg);
+      border-color: var(--accent-green);
+    }
+
+    .verdict-tag {
+      font-size: 0.82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .verdict-main {
+      font-size: clamp(2.1rem, 5.5vw, 3.3rem);
+      font-weight: 900;
+      line-height: 1.08;
+      margin: 6px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .state-early .verdict-main { color: var(--accent-amber); }
+    .state-ocs .verdict-main { color: var(--accent-red); }
+    .state-late .verdict-main { color: var(--accent-blue); }
+    .state-ontime .verdict-main { color: var(--accent-green); }
+
+    .verdict-sub {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* TIME ON DISTANCE PROGRESS BAR */
+    .tod-bar-wrap {
+      margin-top: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      height: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tod-bar-center {
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--text-primary);
+      z-index: 2;
+    }
+
+    .tod-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: var(--accent-green);
+      transition: left 0.2s ease, width 0.2s ease, background-color 0.2s ease;
+    }
+
+    /* ==========================================================================
+       KEY METRICS STRIP (4 BIG TILES)
+       ========================================================================== */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .metrics-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .metric-tile {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .metric-label {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    .metric-value {
+      font-size: clamp(1.55rem, 3.8vw, 2.2rem);
+      font-weight: 900;
+      margin-top: 4px;
+      line-height: 1.1;
+    }
+
+    .metric-unit {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       TACTICAL RADAR CANVAS
+       ========================================================================== */
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 360px;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    canvas#tacticalCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .canvas-overlay-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .canvas-badge {
+      background: rgba(15, 23, 36, 0.85);
+      color: #f8fafc;
+      padding: 5px 9px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    body.daylight .canvas-badge {
+      background: rgba(255, 255, 255, 0.9);
+      color: #090d16;
+      border: 1px solid #94a3b8;
+    }
+
+    /* ==========================================================================
+       FORMS & INPUTS (START LINE, TIMER, TELEMETRY)
+       ========================================================================== */
+    .form-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .end-block {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .end-block.stbd { border-left: 5px solid var(--stbd-boat); }
+    .end-block.port { border-left: 5px solid var(--port-pin); }
+
+    .end-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .end-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-stbd { width: 12px; height: 12px; border-radius: 50%; background: var(--stbd-boat); display: inline-block; }
+    .dot-port { width: 12px; height: 12px; border-radius: 50%; background: var(--port-pin); display: inline-block; }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .input-row-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="time"],
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      color: var(--text-primary);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 10px;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      min-height: 44px;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent-blue);
+    }
+
+    .ddm-grid {
+      display: grid;
+      grid-template-columns: 72px 1fr 64px;
+      gap: 6px;
+    }
+
+    .helper-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.85rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 2px solid var(--accent-blue);
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      z-index: 99;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       STICKY HEADER
+       ======================================================================== -->
+  <header>
+    <div class="brand">
+      <span class="brand-badge">Lotus 1280</span>
+      <span class="brand-title">Start Line &amp; Time-to-Line</span>
+    </div>
+
+    <div class="header-controls">
+      <div class="gps-pill" id="gpsStatusPill" title="GPS Receiver Status">
+        <span class="gps-dot" id="gpsDot"></span>
+        <span id="gpsStatusText" class="tabular">GPS: Initializing...</span>
+      </div>
+      <button type="button" class="btn-sm" id="btnDaylight" onclick="toggleDaylight()">
+        ☀️ Daylight Mode
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ======================================================================
+         TOP HERO PANEL: COUNTDOWN & TIME-TO-LINE VERDICT
+         ====================================================================== -->
+    <section class="card span-full">
+      <div class="hero-grid">
+        <!-- LEFT: RACE COUNTDOWN TIMER -->
+        <div class="timer-box">
+          <div class="timer-label">
+            <span>Time to Gun</span>
+            <span id="clockNowLabel" class="tabular">Clock: --:--:--</span>
+          </div>
+          <div id="countdownDisplay" class="countdown-display tabular">05:00</div>
+          <div class="sync-row">
+            <button type="button" class="btn-primary btn-sm" onclick="syncCountdown(5)">5m Sync</button>
+            <button type="button" class="btn-primary btn-sm" onclick="syncCountdown(4)">4m Sync</button>
+            <button type="button" class="btn-primary btn-sm" onclick="syncCountdown(1)">1m Sync</button>
+            <button type="button" class="btn-sm" onclick="adjustTargetSeconds(-1)" title="Trim -1 second">-1s</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: TIME EARLY / LATE VERDICT -->
+        <div id="verdictBox" class="verdict-box">
+          <div class="verdict-tag" id="verdictTag">START LINE STATUS</div>
+          <div class="verdict-main tabular" id="verdictMain">WAITING FOR GPS</div>
+          <div class="verdict-sub tabular" id="verdictSub">Set Start Line ends &amp; verify GPS or Manual Sim</div>
+
+          <!-- Visual Early / Late Balance Bar -->
+          <div class="tod-bar-wrap" title="Left = Late (Need Speed) | Center = On Time | Right = Early (Kill Time)">
+            <div class="tod-bar-center"></div>
+            <div class="tod-bar-fill" id="todBarFill" style="left: 50%; width: 0%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 BIG TACTICAL METRICS -->
+      <div class="metrics-grid">
+        <div class="metric-tile">
+          <div class="metric-label">Dist to Line</div>
+          <div class="metric-value tabular" id="metricDistM">-- m</div>
+          <div class="metric-unit tabular" id="metricDistBL">-- boat lengths</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-label">Req. Avg Speed</div>
+          <div class="metric-value tabular" id="metricReqSog">-- kts</div>
+          <div class="metric-unit tabular" id="metricCurSog">Current SOG: -- kts</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-label">ETA to Line</div>
+          <div class="metric-value tabular" id="metricEta">-- s</div>
+          <div class="metric-unit tabular" id="metricVmg">Closing VMG: -- kts</div>
+        </div>
+
+        <div class="metric-tile">
+          <div class="metric-label">Line Length &amp; Axis</div>
+          <div class="metric-value tabular" id="metricLineLen">-- m</div>
+          <div class="metric-unit tabular" id="metricLineBrg">Pin → Boat: ---°T</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         LEFT COLUMN: TACTICAL RADAR VIEW & BOAT TELEMETRY
+         ====================================================================== -->
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+
+      <!-- TACTICAL CANVAS -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Tactical Start Radar (North-Up)</span>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="btn-sm" onclick="zoomRadar(1.25)">Zoom +</button>
+            <button type="button" class="btn-sm" onclick="zoomRadar(0.8)">Zoom -</button>
+            <button type="button" class="btn-sm" onclick="resetRadarZoom()">Auto Fit</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="tacticalCanvas"></canvas>
+          <div class="canvas-overlay-top">
+            <span class="canvas-badge tabular" id="radarScaleLabel">Scale: Auto</span>
+            <span class="canvas-badge tabular" id="radarBiasLabel">Line Bearing: ---°T</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE GPS & MANUAL / SIMULATION OVERRIDE -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Boat Telemetry &amp; Manual / Sim Override</span>
+          <button type="button" class="btn-sm" id="btnToggleSim" onclick="toggleSimMode()">
+            Mode: Live GPS
+          </button>
+        </div>
+
+        <div class="form-section">
+          <div class="input-row-3">
+            <div class="field">
+              <label>Boat Lat (Dec Deg)</label>
+              <input type="number" step="0.000001" id="boatLatInput" oninput="onManualTelemetryEdit()" />
+            </div>
+            <div class="field">
+              <label>Boat Lon (Dec Deg)</label>
+              <input type="number" step="0.000001" id="boatLonInput" oninput="onManualTelemetryEdit()" />
+            </div>
+            <div class="field">
+              <label>SOG (Knots)</label>
+              <input type="number" step="0.1" min="0" max="40" id="boatSogInput" oninput="onManualTelemetryEdit()" />
+            </div>
+          </div>
+
+          <div class="input-row-3">
+            <div class="field">
+              <label>COG (° True)</label>
+              <input type="number" step="1" min="0" max="360" id="boatCogInput" oninput="onManualTelemetryEdit()" />
+            </div>
+            <div class="field">
+              <label>Boat Length (m)</label>
+              <input type="number" step="0.1" min="2" max="100" id="boatLenInput" value="12.8" oninput="saveSettings()" />
+            </div>
+            <div class="field">
+              <label>VMG Mode</label>
+              <select id="vmgModeSelect" onchange="updateCalculations()">
+                <option value="sog" selected>Use Full SOG</option>
+                <option value="vmg">Closing VMG Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="helper-bar" id="simHelperBar" style="display:none;">
+            <span><strong>Sim Active:</strong> Drag boat on radar or adjust SOG/Position above to test approaches.</span>
+            <button type="button" class="btn-primary btn-sm" onclick="placeSimBoatNearLine()">Place 150m Pre-Start</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ======================================================================
+         RIGHT COLUMN: START LINE SETUP & TARGET START TIME
+         ====================================================================== -->
+    <div style="display: flex; flex-direction: column; gap: 14px;">
+
+      <!-- TARGET START TIME SETUP -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Race Start Time (24h Local)</span>
+          <button type="button" class="btn-sm" onclick="adjustTargetSeconds(1)">+1s Trim</button>
+        </div>
+
+        <div class="input-row">
+          <div class="field">
+            <label>Target Gun Time (HH:MM:SS)</label>
+            <input type="time" step="1" id="targetTimeInput" onchange="onTargetTimeManualChange()" />
+          </div>
+          <div class="field">
+            <label>Quick Sync Gun</label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-amber" style="flex:1;" onclick="syncCountdown(5)">5:00</button>
+              <button type="button" class="btn-amber" style="flex:1;" onclick="syncCountdown(4)">4:00</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- START LINE ENDS (COMMITTEE BOAT & PIN END) -->
+      <section class="card">
+        <div class="card-header">
+          <span class="card-title">Start Line Coordinates</span>
+          <button type="button" class="btn-sm" id="btnCoordFormat" onclick="toggleCoordFormat()">
+            Format: Dec Deg
+          </button>
+        </div>
+
+        <div class="form-section">
+          <!-- STARBOARD / COMMITTEE BOAT END -->
+          <div class="end-block stbd">
+            <div class="end-header">
+              <span class="end-title"><span class="dot-stbd"></span> Starboard / Committee Boat</span>
+              <button type="button" class="btn-green btn-sm" onclick="pingLineEnd('stbd')">
+                📍 Ping Boat End
+              </button>
+            </div>
+
+            <!-- Decimal Degrees Inputs -->
+            <div class="input-row coord-dd">
+              <div class="field">
+                <label>Latitude (Dec)</label>
+                <input type="number" step="0.000001" id="stbdLatDD" oninput="syncFromDD('stbd')" />
+              </div>
+              <div class="field">
+                <label>Longitude (Dec)</label>
+                <input type="number" step="0.000001" id="stbdLonDD" oninput="syncFromDD('stbd')" />
+              </div>
+            </div>
+
+            <!-- Degrees Decimal Minutes Inputs -->
+            <div class="coord-ddm" style="display:none; flex-direction:column; gap:8px;">
+              <div class="field">
+                <label>Latitude (Deg / Min / Hem)</label>
+                <div class="ddm-grid">
+                  <input type="number" id="stbdLatDeg" min="0" max="90" oninput="syncFromDDM('stbd')" />
+                  <input type="number" id="stbdLatMin" step="0.0001" min="0" max="59.9999" oninput="syncFromDDM('stbd')" />
+                  <select id="stbdLatHem" onchange="syncFromDDM('stbd')">
+                    <option value="S">S</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Longitude (Deg / Min / Hem)</label>
+                <div class="ddm-grid">
+                  <input type="number" id="stbdLonDeg" min="0" max="180" oninput="syncFromDDM('stbd')" />
+                  <input type="number" id="stbdLonMin" step="0.0001" min="0" max="59.9999" oninput="syncFromDDM('stbd')" />
+                  <select id="stbdLonHem" onchange="syncFromDDM('stbd')">
+                    <option value="E">E</option>
+                    <option value="W">W</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PORT / PIN END -->
+          <div class="end-block port">
+            <div class="end-header">
+              <span class="end-title"><span class="dot-port"></span> Port / Pin End</span>
+              <button type="button" class="btn-red btn-sm" onclick="pingLineEnd('port')">
+                📍 Ping Pin End
+              </button>
+            </div>
+
+            <!-- Decimal Degrees Inputs -->
+            <div class="input-row coord-dd">
+              <div class="field">
+                <label>Latitude (Dec)</label>
+                <input type="number" step="0.000001" id="portLatDD" oninput="syncFromDD('port')" />
+              </div>
+              <div class="field">
+                <label>Longitude (Dec)</label>
+                <input type="number" step="0.000001" id="portLonDD" oninput="syncFromDD('port')" />
+              </div>
+            </div>
+
+            <!-- Degrees Decimal Minutes Inputs -->
+            <div class="coord-ddm" style="display:none; flex-direction:column; gap:8px;">
+              <div class="field">
+                <label>Latitude (Deg / Min / Hem)</label>
+                <div class="ddm-grid">
+                  <input type="number" id="portLatDeg" min="0" max="90" oninput="syncFromDDM('port')" />
+                  <input type="number" id="portLatMin" step="0.0001" min="0" max="59.9999" oninput="syncFromDDM('port')" />
+                  <select id="portLatHem" onchange="syncFromDDM('port')">
+                    <option value="S">S</option>
+                    <option value="N">N</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field">
+                <label>Longitude (Deg / Min / Hem)</label>
+                <div class="ddm-grid">
+                  <input type="number" id="portLonDeg" min="0" max="180" oninput="syncFromDDM('port')" />
+                  <input type="number" id="portLonMin" step="0.0001" min="0" max="59.9999" oninput="syncFromDDM('port')" />
+                  <select id="portLonHem" onchange="syncFromDDM('port')">
+                    <option value="E">E</option>
+                    <option value="W">W</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRESETS SAVE / LOAD BAR -->
+          <div class="end-block">
+            <div class="end-header" style="margin-bottom:8px;">
+              <span class="card-title">Saved Start Line Presets</span>
+              <button type="button" class="btn-sm" onclick="swapLineEnds()">⇄ Swap Ends</button>
+            </div>
+            <div class="input-row" style="margin-bottom:8px;">
+              <input type="text" id="presetNameInput" placeholder="e.g., Gulf Harbour Fairway Start" />
+              <button type="button" class="btn-primary" onclick="saveLinePreset()">Save Line Preset</button>
+            </div>
+            <div class="input-row">
+              <select id="presetSelect"></select>
+              <div style="display:flex; gap:6px;">
+                <button type="button" style="flex:1;" onclick="loadSelectedPreset()">Load</button>
+                <button type="button" class="btn-red" onclick="deleteSelectedPreset()">Del</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <div id="toast" class="toast">Saved</div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC & GEODETIC ENGINE
+       ======================================================================== -->
+  <script>
+    "use strict";
+
+    /* ------------------------------------------------------------------------
+       CONSTANTS & DEFAULT GULF HARBOUR START LINE (WHANGAPARAOA / HIBISCUS COAST)
+       ------------------------------------------------------------------------ */
+    const EARTH_RADIUS_M = 6371000;
+    const KNOTS_TO_MPS = 0.514444444;
+    const STORAGE_KEY_STATE = "lotus1280_startline_state_v1";
+    const STORAGE_KEY_PRESETS = "lotus1280_startline_presets_v1";
+
+    // Default Gulf Harbour outer start line coordinates
+    const DEFAULT_STBD = { lat: -36.634200, lon: 174.793800 }; // Committee Boat (Starboard)
+    const DEFAULT_PORT = { lat: -36.635400, lon: 174.791600 }; // Pin End (Port)
+
+    /* ------------------------------------------------------------------------
+       APPLICATION STATE
+       ------------------------------------------------------------------------ */
+    const state = {
+      stbd: { ...DEFAULT_STBD },
+      port: { ...DEFAULT_PORT },
+      boat: {
+        lat: -36.636200,
+        lon: 174.793400,
+        sog: 5.8,       // knots
+        cog: 335,       // degrees true
+        accuracy: null  // meters
+      },
+      targetTimestampMs: Date.now() + 5 * 60 * 1000,
+      simMode: false,
+      gpsLive: false,
+      gpsWatchId: null,
+      coordFormat: "DD", // "DD" or "DDM"
+      daylight: false,
+      boatLengthM: 12.8,
+      radarZoom: 1.0,
+      isDraggingBoat: false,
+      lastGeometry: null
+    };
+
+    /* ------------------------------------------------------------------------
+       UTILITY: TOAST NOTIFICATION (NO ALERT/CONFIRM)
+       ------------------------------------------------------------------------ */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    /* ------------------------------------------------------------------------
+       COORDINATE CONVERSIONS (DECIMAL DEGREES <-> DEGREES DECIMAL MINUTES)
+       ------------------------------------------------------------------------ */
+    function ddToDdm(dd, isLat) {
+      const abs = Math.abs(dd);
+      const deg = Math.floor(abs);
+      const min = (abs - deg) * 60;
+      const hem = isLat ? (dd >= 0 ? "N" : "S") : (dd >= 0 ? "E" : "W");
+      return { deg, min: Number(min.toFixed(4)), hem };
+    }
+
+    function ddmToDd(deg, min, hem) {
+      const d = Math.abs(parseFloat(deg) || 0);
+      const m = Math.abs(parseFloat(min) || 0);
+      let val = d + m / 60.0;
+      if (hem === "S" || hem === "W") val = -val;
+      return Number(val.toFixed(6));
+    }
+
+    function populateLineInputs() {
+      // Populate DD inputs
+      document.getElementById("stbdLatDD").value = state.stbd.lat.toFixed(6);
+      document.getElementById("stbdLonDD").value = state.stbd.lon.toFixed(6);
+      document.getElementById("portLatDD").value = state.port.lat.toFixed(6);
+      document.getElementById("portLonDD").value = state.port.lon.toFixed(6);
+
+      // Populate DDM inputs
+      const sLat = ddToDdm(state.stbd.lat, true);
+      const sLon = ddToDdm(state.stbd.lon, false);
+      document.getElementById("stbdLatDeg").value = sLat.deg;
+      document.getElementById("stbdLatMin").value = sLat.min.toFixed(4);
+      document.getElementById("stbdLatHem").value = sLat.hem;
+      document.getElementById("stbdLonDeg").value = sLon.deg;
+      document.getElementById("stbdLonMin").value = sLon.min.toFixed(4);
+      document.getElementById("stbdLonHem").value = sLon.hem;
+
+      const pLat = ddToDdm(state.port.lat, true);
+      const pLon = ddToDdm(state.port.lon, false);
+      document.getElementById("portLatDeg").value = pLat.deg;
+      document.getElementById("portLatMin").value = pLat.min.toFixed(4);
+      document.getElementById("portLatHem").value = pLat.hem;
+      document.getElementById("portLonDeg").value = pLon.deg;
+      document.getElementById("portLonMin").value = pLon.min.toFixed(4);
+      document.getElementById("portLonHem").value = pLon.hem;
+    }
+
+    function syncFromDD(endKey) {
+      const lat = parseFloat(document.getElementById(endKey + "LatDD").value);
+      const lon = parseFloat(document.getElementById(endKey + "LonDD").value);
+      if (!isNaN(lat) && !isNaN(lon)) {
+        state[endKey].lat = lat;
+        state[endKey].lon = lon;
+        // Update hidden DDM fields so switching views stays synced
+        const latObj = ddToDdm(lat, true);
+        const lonObj = ddToDdm(lon, false);
+        document.getElementById(endKey + "LatDeg").value = latObj.deg;
+        document.getElementById(endKey + "LatMin").value = latObj.min.toFixed(4);
+        document.getElementById(endKey + "LatHem").value = latObj.hem;
+        document.getElementById(endKey + "LonDeg").value = lonObj.deg;
+        document.getElementById(endKey + "LonMin").value = lonObj.min.toFixed(4);
+        document.getElementById(endKey + "LonHem").value = lonObj.hem;
+        saveSettings();
+        updateCalculations();
+      }
+    }
+
+    function syncFromDDM(endKey) {
+      const lat = ddmToDd(
+        document.getElementById(endKey + "LatDeg").value,
+        document.getElementById(endKey + "LatMin").value,
+        document.getElementById(endKey + "LatHem").value
+      );
+      const lon = ddmToDd(
+        document.getElementById(endKey + "LonDeg").value,
+        document.getElementById(endKey + "LonMin").value,
+        document.getElementById(endKey + "LonHem").value
+      );
+      state[endKey].lat = lat;
+      state[endKey].lon = lon;
+      document.getElementById(endKey + "LatDD").value = lat.toFixed(6);
+      document.getElementById(endKey + "LonDD").value = lon.toFixed(6);
+      saveSettings();
+      updateCalculations();
+    }
+
+    function toggleCoordFormat() {
+      state.coordFormat = state.coordFormat === "DD" ? "DDM" : "DD";
+      const isDDM = state.coordFormat === "DDM";
+      document.getElementById("btnCoordFormat").textContent = isDDM ? "Format: Deg Min" : "Format: Dec Deg";
+      document.querySelectorAll(".coord-dd").forEach(el => el.style.display = isDDM ? "none" : "grid");
+      document.querySelectorAll(".coord-ddm").forEach(el => el.style.display = isDDM ? "flex" : "none");
+    }
+
+    function swapLineEnds() {
+      const tmp = { ...state.stbd };
+      state.stbd = { ...state.port };
+      state.port = tmp;
+      populateLineInputs();
+      saveSettings();
+      updateCalculations();
+      showToast("Swapped Starboard Boat & Port Pin ends");
+    }
+
+    /* ------------------------------------------------------------------------
+       PING CURRENT GPS POSITION FOR LINE ENDS
+       ------------------------------------------------------------------------ */
+    function pingLineEnd(endKey) {
+      const label = endKey === "stbd" ? "Starboard Boat End" : "Port Pin End";
+      if (state.simMode || state.gpsLive) {
+        state[endKey].lat = Number(state.boat.lat.toFixed(6));
+        state[endKey].lon = Number(state.boat.lon.toFixed(6));
+        populateLineInputs();
+        saveSettings();
+        updateCalculations();
+        showToast(`Pinged ${label} at current position`);
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        showToast("Geolocation unavailable — enable Manual / Sim Mode");
+        return;
+      }
+
+      showToast(`Acquiring high-accuracy fix for ${label}...`);
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          state[endKey].lat = Number(pos.coords.latitude.toFixed(6));
+          state[endKey].lon = Number(pos.coords.longitude.toFixed(6));
+          populateLineInputs();
+          saveSettings();
+          updateCalculations();
+          showToast(`Recorded ${label} (±${Math.round(pos.coords.accuracy)}m)`);
+        },
+        (err) => {
+          showToast(`GPS Ping failed: ${err.message}`);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+      );
+    }
+
+    /* ------------------------------------------------------------------------
+       LOCAL TANGENT PLANE GEODESY & START LINE GEOMETRY
+       ------------------------------------------------------------------------
+       Using equirectangular / local tangent plane projection centered on the
+       start line midpoint. Over typical start-line scales (50m to 5km),
+       accuracy is better than 0.01 meters while keeping vector math exact.
+       ------------------------------------------------------------------------ */
+    function latLonToLocalMeters(lat, lon, refLat, refLon) {
+      const rad = Math.PI / 180;
+      const dLat = (lat - refLat) * rad;
+      const dLon = (lon - refLon) * rad;
+      const x = dLon * Math.cos(refLat * rad) * EARTH_RADIUS_M; // East (+X)
+      const y = dLat * EARTH_RADIUS_M;                          // North (+Y)
+      return { x, y };
+    }
+
+    function localMetersToLatLon(x, y, refLat, refLon) {
+      const rad = Math.PI / 180;
+      const lat = refLat + (y / EARTH_RADIUS_M) / rad;
+      const lon = refLon + (x / (EARTH_RADIUS_M * Math.cos(refLat * rad))) / rad;
+      return { lat, lon };
+    }
+
+    function computeStartLineGeometry() {
+      const refLat = (state.port.lat + state.stbd.lat) / 2;
+      const refLon = (state.port.lon + state.stbd.lon) / 2;
+
+      // Port Pin = P, Starboard Committee Boat = S, Yacht = B
+      const P = latLonToLocalMeters(state.port.lat, state.port.lon, refLat, refLon);
+      const S = latLonToLocalMeters(state.stbd.lat, state.stbd.lon, refLat, refLon);
+      const B = latLonToLocalMeters(state.boat.lat, state.boat.lon, refLat, refLon);
+
+      // Vector PS from Port Pin to Starboard Boat
+      const psX = S.x - P.x;
+      const psY = S.y - P.y;
+      const lineLength = Math.hypot(psX, psY);
+
+      // Bearing from Port Pin to Starboard Boat (degrees True, 0 = North, 90 = East)
+      const lineBearingDeg = ((Math.atan2(psX, psY) * 180) / Math.PI + 360) % 360;
+
+      if (lineLength < 0.5) {
+        return null;
+      }
+
+      // Unit vector along line (P -> S)
+      const uX = psX / lineLength;
+      const uY = psY / lineLength;
+
+      // In standard sailing geometry:
+      // Looking from Port Pin (left) toward Starboard Boat (right),
+      // the COURSE SIDE (pre-start -> race course direction) is to the LEFT of vector P->S.
+      // Let's verify: If P is West (-X) and S is East (+X), P->S points East (+1, 0).
+      // Sailing North (0, +1) crosses from South (pre-start) to North (course side).
+      // 2D Cross product: (PS) x (PB) = psX * pbY - psY * pbX.
+      // With PS = (+1, 0) and B at North PB = (0, +10), cross = +10 > 0 => OCS (Course Side)!
+      // With B at South PB = (0, -10), cross = -10 < 0 => Pre-Start Side!
+      const pbX = B.x - P.x;
+      const pbY = B.y - P.y;
+
+      // Signed perpendicular distance: positive = OCS (course side), negative = Pre-Start side
+      const signedPerpM = uX * pbY - uY * pbX;
+      const absPerpM = Math.abs(signedPerpM);
+      const isOCS = signedPerpM > 0;
+
+      // Projection parameter t along segment P -> S (0 = at Pin, 1 = at Boat)
+      const alongM = pbX * uX + pbY * uY;
+      const t = alongM / lineLength;
+
+      // Closest point on infinite line (foot of perpendicular)
+      const footX = P.x + alongM * uX;
+      const footY = P.y + alongM * uY;
+
+      // Closest point clamped to finite segment [P, S]
+      const tClamped = Math.max(0, Math.min(1, t));
+      const segClosestX = P.x + tClamped * psX;
+      const segClosestY = P.y + tClamped * psY;
+      const distToSegmentM = Math.hypot(B.x - segClosestX, B.y - segClosestY);
+
+      // Normal unit vector pointing from Pre-Start side toward Course side: (-uY, uX)
+      const nX = -uY;
+      const nY = uX;
+
+      // Boat velocity vector in m/s from SOG & COG
+      const cogRad = (state.boat.cog * Math.PI) / 180;
+      const sogMps = state.boat.sog * KNOTS_TO_MPS;
+      const vX = Math.sin(cogRad) * sogMps;
+      const vY = Math.cos(cogRad) * sogMps;
+
+      // Closing VMG perpendicular to the line (positive = approaching course side)
+      const closingVmgMps = vX * nX + vY * nY;
+      const closingVmgKts = closingVmgMps / KNOTS_TO_MPS;
+
+      return {
+        refLat,
+        refLon,
+        P,
+        S,
+        B,
+        foot: { x: footX, y: footY },
+        segClosest: { x: segClosestX, y: segClosestY },
+        lineLength,
+        lineBearingDeg,
+        signedPerpM,
+        absPerpM,
+        distToSegmentM,
+        isOCS,
+        t,
+        closingVmgMps,
+        closingVmgKts,
+        sogMps
+      };
+    }
+
+    /* ------------------------------------------------------------------------
+       LIVE TIMER & TACTICAL CALCULATIONS LOOP
+       ------------------------------------------------------------------------ */
+    function formatDuration(totalSec) {
+      const sign = totalSec < 0 ? "-" : "";
+      const abs = Math.abs(Math.ceil(totalSec));
+      const hrs = Math.floor(abs / 3600);
+      const mins = Math.floor((abs % 3600) / 60);
+      const secs = abs % 60;
+      const mm = String(mins).padStart(2, "0");
+      const ss = String(secs).padStart(2, "0");
+      if (hrs > 0) {
+        return `${sign}${hrs}:${mm}:${ss}`;
+      }
+      return `${sign}${mm}:${ss}`;
+    }
+
+    function updateCalculations() {
+      const nowMs = Date.now();
+      const nowDate = new Date(nowMs);
+      document.getElementById("clockNowLabel").textContent =
+        "Clock: " + nowDate.toTimeString().slice(0, 8);
+
+      const timeRemainingSec = (state.targetTimestampMs - nowMs) / 1000;
+      const countdownEl = document.getElementById("countdownDisplay");
+      countdownEl.textContent = formatDuration(timeRemainingSec);
+
+      countdownEl.classList.remove("urgent", "started");
+      if (timeRemainingSec <= 0) {
+        countdownEl.classList.add("started");
+      } else if (timeRemainingSec <= 60) {
+        countdownEl.classList.add("urgent");
+      }
+
+      const geom = computeStartLineGeometry();
+      state.lastGeometry = geom;
+
+      if (!geom) {
+        document.getElementById("verdictMain").textContent = "SET LINE ENDS";
+        document.getElementById("verdictSub").textContent = "Pin & Boat ends cannot be identical";
+        return;
+      }
+
+      const boatLen = Math.max(2, parseFloat(document.getElementById("boatLenInput").value) || 12.8);
+      const distM = geom.absPerpM;
+      const boatLengths = distM / boatLen;
+
+      // Update Line & Distance Metrics
+      document.getElementById("metricDistM").textContent = `${distM.toFixed(1)} m`;
+      document.getElementById("metricDistBL").textContent =
+        `${boatLengths.toFixed(1)} boat lengths` + (geom.t < 0 || geom.t > 1 ? " (outside ends)" : "");
+      document.getElementById("metricLineLen").textContent = `${Math.round(geom.lineLength)} m`;
+      document.getElementById("metricLineBrg").textContent = `Pin → Boat: ${Math.round(geom.lineBearingDeg)}°T`;
+      document.getElementById("radarBiasLabel").textContent = `Line Axis: ${Math.round(geom.lineBearingDeg)}°T`;
+      document.getElementById("metricCurSog").textContent = `Current SOG: ${state.boat.sog.toFixed(1)} kts`;
+      document.getElementById("metricVmg").textContent = `Closing VMG: ${geom.closingVmgKts.toFixed(1)} kts`;
+
+      // Choose speed reference (Full SOG vs Closing VMG)
+      const vmgMode = document.getElementById("vmgModeSelect").value;
+      const activeSpeedMps = vmgMode === "vmg" ? geom.closingVmgMps : geom.sogMps;
+
+      // Required Average Speed to cross right at 00:00
+      let reqSpeedKts = 0;
+      if (timeRemainingSec > 0.2 && !geom.isOCS) {
+        reqSpeedKts = (distM / timeRemainingSec) / KNOTS_TO_MPS;
+        document.getElementById("metricReqSog").textContent =
+          reqSpeedKts > 40 ? ">40 kts" : `${reqSpeedKts.toFixed(1)} kts`;
+      } else {
+        document.getElementById("metricReqSog").textContent = geom.isOCS ? "OCS!" : "0.0 kts";
+      }
+
+      // ETA to Line at Current Speed
+      let etaSec = Infinity;
+      if (!geom.isOCS && activeSpeedMps > 0.15) {
+        etaSec = distM / activeSpeedMps;
+        document.getElementById("metricEta").textContent =
+          etaSec > 999 ? ">15m" : `${etaSec.toFixed(0)} s`;
+      } else {
+        document.getElementById("metricEta").textContent = geom.isOCS ? "OVER" : "-- s";
+      }
+
+      // Verdict Logic (Early / Late / OCS / On Time)
+      const verdictBox = document.getElementById("verdictBox");
+      const verdictTag = document.getElementById("verdictTag");
+      const verdictMain = document.getElementById("verdictMain");
+      const verdictSub = document.getElementById("verdictSub");
+      const todBarFill = document.getElementById("todBarFill");
+
+      verdictBox.className = "verdict-box";
+
+      if (geom.isOCS) {
+        verdictBox.classList.add("state-ocs");
+        verdictTag.textContent = "⚠️ OVER EARLY (OCS)";
+        verdictMain.textContent = `OCS BY ${distM.toFixed(1)} m`;
+        verdictSub.textContent = `Dip back ${boatLengths.toFixed(1)} boat lengths behind line!`;
+        todBarFill.style.left = "50%";
+        todBarFill.style.width = "50%";
+        todBarFill.style.background = "var(--accent-red)";
+      } else if (timeRemainingSec <= 0) {
+        verdictBox.classList.add("state-late");
+        verdictTag.textContent = "GUN FIRED — RACING";
+        verdictMain.textContent = `${distM.toFixed(1)} m TO LINE`;
+        verdictSub.textContent = `Started ${Math.abs(timeRemainingSec).toFixed(0)}s ago — Sheet on & go!`;
+        todBarFill.style.left = "0%";
+        todBarFill.style.width = "50%";
+        todBarFill.style.background = "var(--accent-blue)";
+      } else if (!isFinite(etaSec)) {
+        verdictTag.textContent = "HOLDING STATION";
+        verdictMain.textContent = `NEED ${reqSpeedKts.toFixed(1)} kts`;
+        verdictSub.textContent = `${distM.toFixed(0)}m to line with ${Math.ceil(timeRemainingSec)}s to gun`;
+        todBarFill.style.left = "50%";
+        todBarFill.style.width = "0%";
+      } else {
+        // deltaSec > 0 means ETA < Time Remaining => ARRIVING EARLY (need to burn time)
+        // deltaSec < 0 means ETA > Time Remaining => ARRIVING LATE (need more speed)
+        const deltaSec = timeRemainingSec - etaSec;
+        const absDelta = Math.abs(deltaSec);
+
+        // Clamp progress bar to ±30 seconds range
+        const clampedPct = Math.max(-50, Math.min(50, (deltaSec / 30) * 50));
+        if (clampedPct >= 0) {
+          todBarFill.style.left = "50%";
+          todBarFill.style.width = `${clampedPct}%`;
+        } else {
+          todBarFill.style.left = `${50 + clampedPct}%`;
+          todBarFill.style.width = `${Math.abs(clampedPct)}%`;
+        }
+
+        if (absDelta <= 2.0) {
+          verdictBox.classList.add("state-ontime");
+          verdictTag.textContent = "ON TIME — HOLD PACE";
+          verdictMain.textContent = `ON LINE (±${absDelta.toFixed(1)}s)`;
+          verdictSub.textContent = `Maintain ${state.boat.sog.toFixed(1)} kts (${reqSpeedKts.toFixed(1)} kts req)`;
+          todBarFill.style.background = "var(--accent-green)";
+        } else if (deltaSec > 2.0) {
+          verdictBox.classList.add("state-early");
+          verdictTag.textContent = "TOO EARLY — BURN TIME";
+          verdictMain.textContent = `+${Math.round(deltaSec)}s EARLY`;
+          verdictSub.textContent = `Kill ${Math.round(deltaSec)}s or ease to ${reqSpeedKts.toFixed(1)} kts`;
+          todBarFill.style.background = "var(--accent-amber)";
+        } else {
+          verdictBox.classList.add("state-late");
+          verdictTag.textContent = "TOO LATE — PUSH / ACCELERATE";
+          verdictMain.textContent = `${Math.round(deltaSec)}s LATE`;
+          verdictSub.textContent = `Accelerate to ${reqSpeedKts.toFixed(1)} kts (currently ${state.boat.sog.toFixed(1)} kts)`;
+          todBarFill.style.background = "var(--accent-blue)";
+        }
+      }
+
+      drawTacticalRadar();
+    }
+
+    /* ------------------------------------------------------------------------
+       START TIMER CONTROLS (SYNC & MANUAL TARGET TIME)
+       ------------------------------------------------------------------------ */
+    function updateTargetTimeInputDisplay() {
+      const d = new Date(state.targetTimestampMs);
+      const hh = String(d.getHours()).padStart(2, "0");
+      const mm = String(d.getMinutes()).padStart(2, "0");
+      const ss = String(d.getSeconds()).padStart(2, "0");
+      document.getElementById("targetTimeInput").value = `${hh}:${mm}:${ss}`;
+    }
+
+    function syncCountdown(minutes) {
+      state.targetTimestampMs = Date.now() + minutes * 60 * 1000;
+      updateTargetTimeInputDisplay();
+      saveSettings();
+      updateCalculations();
+      showToast(`Synced ${minutes}:00 countdown`);
+    }
+
+    function adjustTargetSeconds(deltaSec) {
+      state.targetTimestampMs += deltaSec * 1000;
+      updateTargetTimeInputDisplay();
+      saveSettings();
+      updateCalculations();
+      showToast(`Adjusted gun time by ${deltaSec > 0 ? "+" : ""}${deltaSec}s`);
+    }
+
+    function onTargetTimeManualChange() {
+      const val = document.getElementById("targetTimeInput").value;
+      if (!val) return;
+      const parts = val.split(":").map(Number);
+      const now = new Date();
+      const target = new Date(
+        now.getFullYear(),
+        now.getMonth(),
+        now.getDate(),
+        parts[0] || 0,
+        parts[1] || 0,
+        parts[2] || 0,
+        0
+      );
+      // If entered time is more than 12 hours in the past, assume tomorrow
+      if (target.getTime() < now.getTime() - 12 * 3600 * 1000) {
+        target.setDate(target.getDate() + 1);
+      }
+      state.targetTimestampMs = target.getTime();
+      saveSettings();
+      updateCalculations();
+    }
+
+    /* ------------------------------------------------------------------------
+       LIVE GPS & SIMULATION TELEMETRY
+       ------------------------------------------------------------------------ */
+    function startLiveGps() {
+      if (!navigator.geolocation) {
+        setGpsBadge("err", "GPS: Unsupported");
+        return;
+      }
+
+      state.gpsWatchId = navigator.geolocation.watchPosition(
+        (pos) => {
+          state.gpsLive = true;
+          if (!state.simMode) {
+            state.boat.lat = pos.coords.latitude;
+            state.boat.lon = pos.coords.longitude;
+            if (typeof pos.coords.speed === "number" && !isNaN(pos.coords.speed)) {
+              state.boat.sog = Number((pos.coords.speed / KNOTS_TO_MPS).toFixed(2));
+            }
+            if (typeof pos.coords.heading === "number" && !isNaN(pos.coords.heading)) {
+              state.boat.cog = Math.round(pos.coords.heading);
+            }
+            state.boat.accuracy = pos.coords.accuracy;
+            syncTelemetryInputs();
+            setGpsBadge("live", `GPS: ±${Math.round(pos.coords.accuracy)}m`);
+          }
+        },
+        (err) => {
+          state.gpsLive = false;
+          if (!state.simMode) {
+            setGpsBadge("err", "GPS: Signal Lost");
+          }
+        },
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+      );
+    }
+
+    function setGpsBadge(statusClass, text) {
+      const dot = document.getElementById("gpsDot");
+      dot.className = "gps-dot " + statusClass;
+      document.getElementById("gpsStatusText").textContent = text;
+    }
+
+    function syncTelemetryInputs() {
+      document.getElementById("boatLatInput").value = state.boat.lat.toFixed(6);
+      document.getElementById("boatLonInput").value = state.boat.lon.toFixed(6);
+      document.getElementById("boatSogInput").value = state.boat.sog.toFixed(1);
+      document.getElementById("boatCogInput").value = Math.round(state.boat.cog);
+    }
+
+    function toggleSimMode() {
+      state.simMode = !state.simMode;
+      const btn = document.getElementById("btnToggleSim");
+      const helper = document.getElementById("simHelperBar");
+      if (state.simMode) {
+        btn.textContent = "Mode: Manual / Sim";
+        btn.classList.add("btn-primary");
+        helper.style.display = "flex";
+        setGpsBadge("sim", "SIM / MANUAL MODE");
+        showToast("Manual / Simulation Override enabled");
+      } else {
+        btn.textContent = "Mode: Live GPS";
+        btn.classList.remove("btn-primary");
+        helper.style.display = "none";
+        setGpsBadge(state.gpsLive ? "live" : "", state.gpsLive ? `GPS: ±${Math.round(state.boat.accuracy || 5)}m` : "GPS: Searching...");
+        showToast("Switched back to Live GPS");
+      }
+      updateCalculations();
+    }
+
+    function onManualTelemetryEdit() {
+      if (!state.simMode) {
+        toggleSimMode();
+      }
+      const lat = parseFloat(document.getElementById("boatLatInput").value);
+      const lon = parseFloat(document.getElementById("boatLonInput").value);
+      const sog = parseFloat(document.getElementById("boatSogInput").value);
+      const cog = parseFloat(document.getElementById("boatCogInput").value);
+
+      if (!isNaN(lat)) state.boat.lat = lat;
+      if (!isNaN(lon)) state.boat.lon = lon;
+      if (!isNaN(sog)) state.boat.sog = Math.max(0, sog);
+      if (!isNaN(cog)) state.boat.cog = ((cog % 360) + 360) % 360;
+      updateCalculations();
+    }
+
+    function placeSimBoatNearLine() {
+      const geom = computeStartLineGeometry();
+      if (!geom) return;
+      // Place boat 150m on the pre-start side of the line midpoint
+      const psX = geom.S.x - geom.P.x;
+      const psY = geom.S.y - geom.P.y;
+      const len = Math.hypot(psX, psY);
+      const uX = psX / len;
+      const uY = psY / len;
+      // Course normal is (-uY, uX), so pre-start normal is (uY, -uX)
+      const preX = uY * 150;
+      const preY = -uX * 150;
+      const newLatLon = localMetersToLatLon(preX, preY, geom.refLat, geom.refLon);
+      state.boat.lat = newLatLon.lat;
+      state.boat.lon = newLatLon.lon;
+      // Point COG perpendicular toward the start line
+      state.boat.cog = Math.round(((Math.atan2(-uY, uX) * 180) / Math.PI + 360) % 360);
+      syncTelemetryInputs();
+      updateCalculations();
+      showToast("Placed simulated boat 150m pre-start");
+    }
+
+    /* ------------------------------------------------------------------------
+       2D TACTICAL START RADAR (HTML5 CANVAS + TOUCH/MOUSE DRAG IN SIM MODE)
+       ------------------------------------------------------------------------ */
+    let radarTransform = { scalePxPerM: 1, centerX: 0, centerY: 0, width: 0, height: 0 };
+
+    function zoomRadar(factor) {
+      state.radarZoom = Math.max(0.25, Math.min(8, state.radarZoom * factor));
+      drawTacticalRadar();
+    }
+
+    function resetRadarZoom() {
+      state.radarZoom = 1.0;
+      drawTacticalRadar();
+    }
+
+    function drawTacticalRadar() {
+      const canvas = document.getElementById("tacticalCanvas");
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(200, Math.floor(rect.width));
+      const h = Math.max(200, Math.floor(rect.height));
+
+      if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+        canvas.width = w * dpr;
+        canvas.height = h * dpr;
+      }
+
+      const ctx = canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      const isDay = document.body.classList.contains("daylight");
+      ctx.fillStyle = isDay ? "#f1f5f9" : "#080e18";
+      ctx.fillRect(0, 0, w, h);
+
+      const geom = state.lastGeometry;
+      if (!geom) {
+        ctx.restore();
+        return;
+      }
+
+      // Compute bounding box around Pin (P), Boat End (S), and Yacht (B)
+      const allX = [geom.P.x, geom.S.x, geom.B.x];
+      const allY = [geom.P.y, geom.S.y, geom.B.y];
+      const minX = Math.min(...allX);
+      const maxX = Math.max(...allX);
+      const minY = Math.min(...allY);
+      const maxY = Math.max(...allY);
+
+      const midX = (minX + maxX) / 2;
+      const midY = (minY + maxY) / 2;
+      const spanM = Math.max(geom.lineLength * 1.4, maxX - minX, maxY - minY, 120);
+      const baseScale = (Math.min(w, h) * 0.68) / spanM;
+      const scale = baseScale * state.radarZoom;
+
+      radarTransform = { scalePxPerM: scale, centerX: midX, centerY: midY, width: w, height: h };
+
+      const toScreen = (pt) => ({
+        x: w / 2 + (pt.x - midX) * scale,
+        y: h / 2 - (pt.y - midY) * scale
+      });
+
+      const pScr = toScreen(geom.P);
+      const sScr = toScreen(geom.S);
+      const bScr = toScreen(geom.B);
+      const footScr = toScreen(geom.foot);
+
+      // Update Scale Label
+      const barMeters = Math.round(100 / scale);
+      document.getElementById("radarScaleLabel").textContent = `Zoom: ${state.radarZoom.toFixed(1)}x (~${barMeters}m/grid)`;
+
+      // 1. Draw Metric Grid Rings around Start Line Center
+      const originScr = toScreen({ x: 0, y: 0 });
+      ctx.strokeStyle = isDay ? "rgba(100,116,139,0.22)" : "rgba(148,163,184,0.14)";
+      ctx.lineWidth = 1;
+      [50, 100, 200, 300, 500].forEach(rM => {
+        const rPx = rM * scale;
+        if (rPx > 18 && rPx < Math.max(w, h) * 1.5) {
+          ctx.beginPath();
+          ctx.arc(originScr.x, originScr.y, rPx, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      });
+
+      // 2. Draw Start Line Extensions (Dashed)
+      const dx = sScr.x - pScr.x;
+      const dy = sScr.y - pScr.y;
+      ctx.save();
+      ctx.setLineDash([6, 6]);
+      ctx.strokeStyle = isDay ? "rgba(71,85,105,0.55)" : "rgba(148,163,184,0.4)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(pScr.x - dx * 2, pScr.y - dy * 2);
+      ctx.lineTo(sScr.x + dx * 2, sScr.y + dy * 2);
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. Draw Course Side Shading Band
+      const lineLenPx = Math.hypot(dx, dy);
+      if (lineLenPx > 1) {
+        const nx = dy / lineLenPx;  // Screen Y is inverted, so Course Side normal on screen is (dy, -dx)
+        const ny = -dx / lineLenPx;
+        ctx.fillStyle = isDay ? "rgba(220,38,38,0.08)" : "rgba(239,68,68,0.10)";
+        ctx.beginPath();
+        ctx.moveTo(pScr.x - dx * 2, pScr.y - dy * 2);
+        ctx.lineTo(sScr.x + dx * 2, sScr.y + dy * 2);
+        ctx.lineTo(sScr.x + dx * 2 + nx * 60, sScr.y + dy * 2 + ny * 60);
+        ctx.lineTo(pScr.x - dx * 2 + nx * 60, pScr.y - dy * 2 + ny * 60);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // 4. Draw Primary Start Line Segment
+      ctx.strokeStyle = isDay ? "#0f172a" : "#f8fafc";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(pScr.x, pScr.y);
+      ctx.lineTo(sScr.x, sScr.y);
+      ctx.stroke();
+
+      // 5. Draw Perpendicular Drop Line from Yacht to Start Line
+      ctx.save();
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = geom.isOCS ? "#ef4444" : "#f59e0b";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(bScr.x, bScr.y);
+      ctx.lineTo(footScr.x, footScr.y);
+      ctx.stroke();
+      ctx.restore();
+
+      // Label Perpendicular Distance at midpoint
+      const midDropX = (bScr.x + footScr.x) / 2;
+      const midDropY = (bScr.y + footScr.y) / 2;
+      ctx.font = "800 13px -apple-system, sans-serif";
+      ctx.fillStyle = geom.isOCS ? (isDay ? "#b91c1c" : "#f87171") : (isDay ? "#b45309" : "#fbbf24");
+      ctx.fillText(`${geom.absPerpM.toFixed(0)}m`, midDropX + 8, midDropY);
+
+      // 6. Draw Port Pin Marker (Red)
+      ctx.fillStyle = isDay ? "#dc2626" : "#ff3b30";
+      ctx.beginPath();
+      ctx.arc(pScr.x, pScr.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.font = "800 12px -apple-system, sans-serif";
+      ctx.fillText("PIN (P)", pScr.x - 22, pScr.y + 22);
+
+      // 7. Draw Starboard Committee Boat Marker (Green)
+      ctx.fillStyle = isDay ? "#15803d" : "#30d158";
+      ctx.beginPath();
+      ctx.arc(sScr.x, sScr.y, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillText("BOAT (S)", sScr.x - 24, sScr.y + 22);
+
+      // 8. Draw Yacht COG Projection Vector (60-second track)
+      const cogRad = (state.boat.cog * Math.PI) / 180;
+      const projDistM = Math.max(35, state.boat.sog * KNOTS_TO_MPS * 60);
+      const projPt = toScreen({
+        x: geom.B.x + Math.sin(cogRad) * projDistM,
+        y: geom.B.y + Math.cos(cogRad) * projDistM
+      });
+      ctx.strokeStyle = isDay ? "#0284c7" : "#38bdf8";
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(bScr.x, bScr.y);
+      ctx.lineTo(projPt.x, projPt.y);
+      ctx.stroke();
+
+      // 9. Draw Yacht Hull Icon oriented to COG
+      ctx.save();
+      ctx.translate(bScr.x, bScr.y);
+      ctx.rotate(cogRad);
+      ctx.fillStyle = isDay ? "#0369a1" : "#00e5ff";
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, -15);
+      ctx.quadraticCurveTo(9, 0, 6, 13);
+      ctx.lineTo(-6, 13);
+      ctx.quadraticCurveTo(-9, 0, 0, -15);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    /* ------------------------------------------------------------------------
+       INTERACTIVE CANVAS DRAG (MOVE SIMULATED BOAT BY TOUCH OR MOUSE)
+       ------------------------------------------------------------------------ */
+    function initCanvasInteraction() {
+      const canvas = document.getElementById("tacticalCanvas");
+
+      const handlePointerMove = (clientX, clientY) => {
+        if (!state.isDraggingBoat || !state.lastGeometry) return;
+        const rect = canvas.getBoundingClientRect();
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+
+        const localX = radarTransform.centerX + (px - radarTransform.width / 2) / radarTransform.scalePxPerM;
+        const localY = radarTransform.centerY - (py - radarTransform.height / 2) / radarTransform.scalePxPerM;
+
+        const newLL = localMetersToLatLon(localX, localY, state.lastGeometry.refLat, state.lastGeometry.refLon);
+        state.boat.lat = newLL.lat;
+        state.boat.lon = newLL.lon;
+        syncTelemetryInputs();
+        updateCalculations();
+      };
+
+      const startDrag = (clientX, clientY) => {
+        if (!state.simMode) return;
+        state.isDraggingBoat = true;
+        handlePointerMove(clientX, clientY);
+      };
+
+      canvas.addEventListener("mousedown", (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => handlePointerMove(e.clientX, e.clientY));
+      window.addEventListener("mouseup", () => { state.isDraggingBoat = false; });
+
+      canvas.addEventListener("touchstart", (e) => {
+        if (!state.simMode || e.touches.length !== 1) return;
+        e.preventDefault();
+        startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (!state.isDraggingBoat || e.touches.length !== 1) return;
+        e.preventDefault();
+        handlePointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: false });
+
+      canvas.addEventListener("touchend", () => { state.isDraggingBoat = false; });
+      window.addEventListener("resize", drawTacticalRadar);
+    }
+
+    /* ------------------------------------------------------------------------
+       DAYLIGHT MODE & PERSISTENT PRESETS (LOCALSTORAGE)
+       ------------------------------------------------------------------------ */
+    function toggleDaylight() {
+      state.daylight = !state.daylight;
+      document.body.classList.toggle("daylight", state.daylight);
+      document.getElementById("btnDaylight").textContent = state.daylight ? "🌙 Night Cockpit" : "☀️ Daylight Mode";
+      saveSettings();
+      drawTacticalRadar();
+    }
+
+    function saveSettings() {
+      try {
+        const payload = {
+          stbd: state.stbd,
+          port: state.port,
+          targetTimestampMs: state.targetTimestampMs,
+          boatLengthM: parseFloat(document.getElementById("boatLenInput").value) || 12.8,
+          daylight: state.daylight
+        };
+        localStorage.setItem(STORAGE_KEY_STATE, JSON.stringify(payload));
+      } catch (e) {
+        // Ignore storage errors in restricted private browsing
+      }
+    }
+
+    function loadSettings() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_STATE);
+        if (raw) {
+          const data = JSON.parse(raw);
+          if (data.stbd) state.stbd = data.stbd;
+          if (data.port) state.port = data.port;
+          if (data.targetTimestampMs && data.targetTimestampMs > Date.now() - 3600000) {
+            state.targetTimestampMs = data.targetTimestampMs;
+          }
+          if (data.boatLengthM) {
+            document.getElementById("boatLenInput").value = data.boatLengthM;
+          }
+          if (data.daylight) {
+            state.daylight = true;
+            document.body.classList.add("daylight");
+            document.getElementById("btnDaylight").textContent = "🌙 Night Cockpit";
+          }
+        }
+      } catch (e) {
+        // Fallback to defaults
+      }
+    }
+
+    function getPresets() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_PRESETS);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return [
+        {
+          name: "Gulf Harbour Outer Start (Default)",
+          stbd: { ...DEFAULT_STBD },
+          port: { ...DEFAULT_PORT }
+        }
+      ];
+    }
+
+    function renderPresetDropdown() {
+      const presets = getPresets();
+      const sel = document.getElementById("presetSelect");
+      sel.innerHTML = "";
+      presets.forEach((p, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = p.name;
+        sel.appendChild(opt);
+      });
+    }
+
+    function saveLinePreset() {
+      const nameInput = document.getElementById("presetNameInput");
+      const name = nameInput.value.trim() || `Start Line ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+      const presets = getPresets();
+      presets.unshift({
+        name,
+        stbd: { ...state.stbd },
+        port: { ...state.port }
+      });
+      localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(presets));
+      nameInput.value = "";
+      renderPresetDropdown();
+      showToast(`Saved preset "${name}"`);
+    }
+
+    function loadSelectedPreset() {
+      const idx = parseInt(document.getElementById("presetSelect").value, 10);
+      const presets = getPresets();
+      if (!presets[idx]) return;
+      state.stbd = { ...presets[idx].stbd };
+      state.port = { ...presets[idx].port };
+      populateLineInputs();
+      saveSettings();
+      updateCalculations();
+      showToast(`Loaded "${presets[idx].name}"`);
+    }
+
+    function deleteSelectedPreset() {
+      const idx = parseInt(document.getElementById("presetSelect").value, 10);
+      const presets = getPresets();
+      if (presets.length <= 1) {
+        showToast("Keep at least one preset saved");
+        return;
+      }
+      const removed = presets.splice(idx, 1);
+      localStorage.setItem(STORAGE_KEY_PRESETS, JSON.stringify(presets));
+      renderPresetDropdown();
+      showToast(`Deleted "${removed[0].name}"`);
+    }
+
+    /* ------------------------------------------------------------------------
+       BOOT APPLICATION
+       ------------------------------------------------------------------------ */
+    window.addEventListener("load", () => {
+      loadSettings();
+      populateLineInputs();
+      syncTelemetryInputs();
+      updateTargetTimeInputDisplay();
+      renderPresetDropdown();
+      initCanvasInteraction();
+      startLiveGps();
+      updateCalculations();
+
+      // Update countdown & geometry 5 times per second for crisp cockpit numerals
+      setInterval(updateCalculations, 200);
+    });
+  </script>
+</body>
+</html>
