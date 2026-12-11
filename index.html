@@ -1,0 +1,2101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Lotus 1280 — Complete Race Tactical Suite</title>
+<style>
+  :root {
+    --bg: #070d17;
+    --panel: #0f1929;
+    --panel-alt: #152238;
+    --border: #233554;
+    --text: #f0f4f8;
+    --muted: #8b9bb4;
+    --accent: #38bdf8;
+    --green: #10b981;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.35;
+    padding: 12px;
+    max-width: 1160px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .title-block h1 {
+    font-size: 1.22rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #fff;
+  }
+  .title-block span {
+    font-size: 0.78rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .mode-bar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .badge {
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+  .badge.live { border-color: var(--green); color: var(--green); }
+  .badge.sim { border-color: var(--amber); color: var(--amber); }
+
+  /* NAVIGATION TABS */
+  .tab-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 14px;
+    background: var(--panel);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 11px 10px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: #1d4ed8;
+    border-color: #3b82f6;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(29, 78, 216, 0.4);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  button {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 13px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.05s;
+    touch-action: manipulation;
+  }
+  button:active { transform: scale(0.98); }
+  button.ping-stbd { background: #064e3b; border-color: #10b981; color: #ecfdf5; }
+  button.ping-port { background: #7f1d1d; border-color: #ef4444; color: #fef2f2; }
+  button.sync-btn { background: #1e293b; border-color: var(--accent); color: var(--accent); padding: 9px 11px; }
+  button.small { padding: 6px 10px; font-size: 0.78rem; }
+
+  /* HERO STATUS BANNER */
+  .hero-banner {
+    border-radius: 12px;
+    padding: 15px 16px;
+    margin-bottom: 12px;
+    border: 2px solid var(--border);
+    background: var(--panel);
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+  }
+  .hero-banner.status-green { background: rgba(16, 185, 129, 0.14); border-color: var(--green); }
+  .hero-banner.status-amber { background: rgba(245, 158, 11, 0.18); border-color: var(--amber); }
+  .hero-banner.status-blue  { background: rgba(59, 130, 246, 0.16); border-color: var(--blue); }
+  .hero-banner.status-red   { background: rgba(239, 68, 68, 0.22); border-color: var(--red); }
+
+  .hero-verdict {
+    font-size: 1.45rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+  }
+  .status-green .hero-verdict { color: #34d399; }
+  .status-amber .hero-verdict { color: #fbbf24; }
+  .status-blue .hero-verdict  { color: #60a5fa; }
+  .status-red .hero-verdict   { color: #f87171; }
+
+  .hero-sub {
+    font-size: 0.92rem;
+    color: var(--text);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .countdown-box {
+    text-align: right;
+    background: rgba(0, 0, 0, 0.35);
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .countdown-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+  .countdown-val {
+    font-size: 1.9rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+  }
+
+  /* KPI GRID */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 760px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .hero-banner { grid-template-columns: 1fr; }
+    .countdown-box { text-align: left; display: flex; justify-content: space-between; align-items: center; }
+    .tab-btn { font-size: 0.8rem; padding: 10px 6px; }
+  }
+  .kpi-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .kpi-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .kpi-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* REQUIRED SPEED & TIMING PACE BOX */
+  .pace-box {
+    background: #08101e;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .pace-box.pace-green { border-color: var(--green); background: rgba(16, 185, 129, 0.11); }
+  .pace-box.pace-amber { border-color: var(--amber); background: rgba(245, 158, 11, 0.13); }
+  .pace-box.pace-blue  { border-color: var(--blue);  background: rgba(59, 130, 246, 0.13); }
+  .pace-box.pace-red   { border-color: var(--red);   background: rgba(239, 68, 68, 0.16); }
+  .pace-left-label {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+  .pace-req-val {
+    font-size: 1.75rem;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.1;
+    color: #fff;
+  }
+  .pace-right {
+    text-align: right;
+  }
+  .pace-status-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+  .pace-green .pace-status-pill { background: rgba(16, 185, 129, 0.24); color: #34d399; border: 1px solid var(--green); }
+  .pace-amber .pace-status-pill { background: rgba(245, 158, 11, 0.25); color: #fbbf24; border: 1px solid var(--amber); }
+  .pace-blue  .pace-status-pill { background: rgba(59, 130, 246, 0.25); color: #60a5fa; border: 1px solid var(--blue); }
+  .pace-red   .pace-status-pill { background: rgba(239, 68, 68, 0.28); color: #f87171; border: 1px solid var(--red); }
+  .pace-sub {
+    font-size: 0.8rem;
+    color: var(--text);
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  @media (max-width: 760px) {
+    .pace-right { text-align: left; }
+  }
+
+  /* MAIN LAYOUT */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1.03fr 0.97fr;
+    gap: 12px;
+  }
+  @media (max-width: 880px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .card h2 {
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--accent);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .form-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  label {
+    font-size: 0.74rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  input[type="text"], input[type="number"], input[type="time"], select {
+    background: #08101e;
+    border: 1px solid var(--border);
+    color: #fff;
+    padding: 9px 10px;
+    border-radius: 7px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    width: 100%;
+  }
+  input:focus, select:focus {
+    outline: none;
+    border-color: var(--accent);
+  }
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .radar-wrap {
+    background: #050a12;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    position: relative;
+    overflow: hidden;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 360px;
+    touch-action: none;
+  }
+  .radar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .hint {
+    font-size: 0.74rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* TABLE FOR COURSE LEGS */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td {
+    padding: 8px 6px;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    color: var(--muted);
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  tr.active-leg-row {
+    background: rgba(56, 189, 248, 0.14);
+    font-weight: 700;
+  }
+  tr:hover {
+    background: rgba(255, 255, 255, 0.04);
+    cursor: pointer;
+  }
+
+  /* LAYLINE BOXES */
+  .layline-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .layline-box {
+    background: #08101e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+  }
+  .layline-box.stbd { border-left: 4px solid var(--green); }
+  .layline-box.port { border-left: 4px solid var(--red); }
+  .layline-title {
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .layline-box.stbd .layline-title { color: #34d399; }
+  .layline-box.port .layline-title { color: #f87171; }
+  .layline-metric {
+    font-size: 1.05rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .layline-detail {
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1>Lotus 1280 — Tactical Race Suite</h1>
+    <span>Start Line Timer • Next Leg Polar Wind • Upwind Layline Computer</span>
+  </div>
+  <div class="mode-bar">
+    <span id="gpsStatusBadge" class="badge sim">MODE: SIMULATOR</span>
+    <button id="toggleModeBtn" class="small" onclick="toggleMode()">Switch to Live GPS</button>
+  </div>
+</header>
+
+<!-- 3-TAB NAVIGATION -->
+<nav class="tab-bar">
+  <button id="tabBtn-start" class="tab-btn active" onclick="switchTab('start')">1. Start Line</button>
+  <button id="tabBtn-wind" class="tab-btn" onclick="switchTab('wind')">2. Next Leg Wind</button>
+  <button id="tabBtn-layline" class="tab-btn" onclick="switchTab('layline')">3. Layline Calc</button>
+</nav>
+
+<!-- ===================================================================== -->
+<!-- TAB 1: START LINE CALCULATOR (WITH BOW OFFSET)                        -->
+<!-- ===================================================================== -->
+<section id="tab-start" class="tab-panel active">
+  <div id="slHeroBanner" class="hero-banner status-green">
+    <div>
+      <div id="slHeroVerdict" class="hero-verdict">READY — SET LINE &amp; GUN</div>
+      <div id="slHeroSub" class="hero-sub">Ping Boat &amp; Pin ends or enter coordinates below</div>
+    </div>
+    <div class="countdown-box">
+      <div class="countdown-label">Time to Gun</div>
+      <div id="slCountdownDisplay" class="countdown-val">--:--</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Bow Dist to Line (Perp)</div>
+      <div id="slKpiDist" class="kpi-value">-- m</div>
+      <div id="slKpiBoatLengths" class="kpi-sub">Cockpit: -- m (Offset: 10.5m)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Dist to Boat / Pin (Bow)</div>
+      <div id="slKpiEndsDist" class="kpi-value">-- / -- m</div>
+      <div id="slKpiGatePos" class="kpi-sub">Gate Pos: Inside Line</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Bow ETA @ Current SOG</div>
+      <div id="slKpiEta" class="kpi-value">-- s</div>
+      <div id="slKpiSogSub" class="kpi-sub">SOG: 0.0 kt • VMC: 0.0 kt</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Line Bearing &amp; Length</div>
+      <div id="slKpiLineInfo" class="kpi-value">--°T</div>
+      <div id="slKpiLineLen" class="kpi-sub">Length: -- m</div>
+    </div>
+  </div>
+
+  <div id="slPaceBox" class="pace-box pace-blue">
+    <div>
+      <div class="pace-left-label">Required Avg Speed (SOG) To Cross At Gun</div>
+      <div id="slPaceReqSog" class="pace-req-val">-- kt</div>
+      <div id="slPaceSpeedDelta" class="pace-sub">Current SOG: -- kt • Delta: -- kt</div>
+    </div>
+    <div class="pace-right">
+      <span id="slPacePill" class="pace-status-pill">SET START GUN</span>
+      <div id="slPaceTimeDetail" class="pace-sub">Waiting for countdown &amp; valid gate approach</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="card">
+        <h2>
+          <span>Start Gun &amp; Cockpit-to-Bow Offset</span>
+          <span id="slClockNow" style="color:var(--muted);font-size:0.8rem;font-variant-numeric:tabular-nums;">--:--:--</span>
+        </h2>
+        <div class="btn-row">
+          <button class="sync-btn" onclick="slSyncSequence(5)">5m Sync</button>
+          <button class="sync-btn" onclick="slSyncSequence(4)">4m Sync</button>
+          <button class="sync-btn" onclick="slSyncSequence(1)">1m Sync</button>
+          <button class="small" onclick="slTrimGun(-1)">-1s</button>
+          <button class="small" onclick="slTrimGun(1)">+1s</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="slStartTimeInput">Target Start Time (24h HH:MM:SS)</label>
+            <input type="time" id="slStartTimeInput" step="1" onchange="slManualStartTimeChanged()">
+          </div>
+          <div class="form-group">
+            <label for="slBoatLenInput">Total Boat LOA (m)</label>
+            <input type="number" id="slBoatLenInput" value="12.8" step="0.1" min="1" max="50" onchange="saveAllState(); updateAllTabs();">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="slBowOffsetInput">Cockpit GPS to Bow Offset (m)</label>
+            <input type="number" id="slBowOffsetInput" value="10.5" step="0.1" min="0" max="50" onchange="saveAllState(); updateAllTabs();">
+          </div>
+          <div class="form-group">
+            <label>Effective Bow Offset Applied</label>
+            <div id="slEffOffsetReadout" style="padding: 9px 10px; background:#08101e; border:1px solid var(--border); border-radius:7px; font-size:0.9rem; font-weight:700; color:var(--accent);">+10.5 m bow</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Start Line Ends (DD or DDM)</span>
+          <button class="small" onclick="slSwapEnds()">⇄ Swap Ends</button>
+        </h2>
+        <div class="btn-row">
+          <button class="ping-stbd" onclick="slPingEnd('stbd')">📍 Ping Boat End (Stbd)</button>
+          <button class="ping-port" onclick="slPingEnd('port')">📍 Ping Pin End (Port)</button>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="slStbdLat">Committee Boat Lat (Stbd)</label>
+            <input type="text" id="slStbdLat" onchange="slParseCoords()">
+          </div>
+          <div class="form-group">
+            <label for="slStbdLon">Committee Boat Lon (Stbd)</label>
+            <input type="text" id="slStbdLon" onchange="slParseCoords()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="slPortLat">Pin End Lat (Port)</label>
+            <input type="text" id="slPortLat" onchange="slParseCoords()">
+          </div>
+          <div class="form-group">
+            <label for="slPortLon">Pin End Lon (Port)</label>
+            <input type="text" id="slPortLon" onchange="slParseCoords()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Cockpit Position &amp; Speed (Shared Across Tabs)</span>
+          <button class="small" onclick="slResetSim()">Reset Sim Start</button>
+        </h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="slBoatLat">Cockpit GPS Lat</label>
+            <input type="text" id="slBoatLat" onchange="syncBoatFromInputs('sl')">
+          </div>
+          <div class="form-group">
+            <label for="slBoatLon">Cockpit GPS Lon</label>
+            <input type="text" id="slBoatLon" onchange="syncBoatFromInputs('sl')">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="slBoatSog">Speed Over Ground (SOG kt)</label>
+            <input type="number" id="slBoatSog" step="0.1" min="0" max="35" onchange="syncBoatFromInputs('sl')">
+          </div>
+          <div class="form-group">
+            <label for="slBoatCog">Heading / COG (°T)</label>
+            <input type="number" id="slBoatCog" step="1" min="0" max="360" onchange="syncBoatFromInputs('sl')">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>
+          <span>Start Line Approach Plot</span>
+          <span id="slSideLabel" style="color:var(--muted);font-size:0.78rem;">Pre-Start Side</span>
+        </h2>
+        <div class="radar-wrap">
+          <canvas id="slCanvas" width="540" height="380"></canvas>
+        </div>
+        <div class="radar-legend">
+          <span><strong style="color:#10b981;">●</strong> Boat (Stbd)</span>
+          <span><strong style="color:#ef4444;">●</strong> Pin (Port)</span>
+          <span><strong style="color:#f472b6;">●</strong> Bow Tip</span>
+          <span><strong style="color:#a78bfa;">---</strong> Dist to Boat &amp; Pin</span>
+        </div>
+        <div class="hint">Cyan dashed line shows perpendicular distance from <strong>bow tip</strong> to the line (turns amber with green gate link if outside Boat–Pin). Purple dotted lines show direct bow range to Boat &amp; Pin ends.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- TAB 2: NEXT LEG WIND CALCULATOR (GULF HARBOUR COURSES & POLARS)       -->
+<!-- ===================================================================== -->
+<section id="tab-wind" class="tab-panel">
+  <div id="nwHeroBanner" class="hero-banner status-blue">
+    <div>
+      <div id="nwHeroVerdict" class="hero-verdict">NEXT LEG: --° AWA @ -- KT AWS</div>
+      <div id="nwHeroSub" class="hero-sub">Select Gulf Harbour course &amp; enter live B&amp;G true wind</div>
+    </div>
+    <div class="countdown-box">
+      <div class="countdown-label">Target Polar Speed</div>
+      <div id="nwPolarBspBox" class="countdown-val">-- kt</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Next Leg Bearing</div>
+      <div id="nwKpiBearing" class="kpi-value">--°T</div>
+      <div id="nwKpiMagBearing" class="kpi-sub">Mag: --°M (Var 21°E)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Leg Distance &amp; ETE</div>
+      <div id="nwKpiDist" class="kpi-value">-- nm</div>
+      <div id="nwKpiEte" class="kpi-sub">ETE: -- min (-- m)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Next Leg TWA &amp; Point</div>
+      <div id="nwKpiTwa" class="kpi-value">--° TWA</div>
+      <div id="nwKpiPointSail" class="kpi-sub">Point of Sail: --</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Predicted Apparent Wind</div>
+      <div id="nwKpiAwa" class="kpi-value">--° AWA</div>
+      <div id="nwKpiAws" class="kpi-sub">AWS: -- kt • Sail Plan: --</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="card">
+        <h2>
+          <span>Live B&amp;G True Wind &amp; Sail Plan</span>
+          <span style="color:var(--muted);font-size:0.78rem;">Lotus 1280 Polar</span>
+        </h2>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="nwTwdInput">True Wind Dir (TWD °T)</label>
+            <input type="number" id="nwTwdInput" min="0" max="360" step="1" onchange="syncWindFromInputs('nw')">
+          </div>
+          <div class="form-group">
+            <label for="nwTwsInput">True Wind Speed (TWS kt)</label>
+            <input type="number" id="nwTwsInput" min="2" max="45" step="0.5" onchange="syncWindFromInputs('nw')">
+          </div>
+          <div class="form-group">
+            <label for="nwSailModeSelect">Race Sail Division</label>
+            <select id="nwSailModeSelect" onchange="syncWindFromInputs('nw')">
+              <option value="spin">Spinnaker Allowed</option>
+              <option value="white">White Sails Only</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="nwCourseSelect">Gulf Harbour Race Course</label>
+            <select id="nwCourseSelect" onchange="nwCourseChanged()">
+              <option value="c1">Course #1 (Stbd • NE): Start (A) – B – A – C – B – Fin (A)</option>
+              <option value="c2">Course #2 (Port • SW): Start (A) – B – A – B – C – Fin (A)</option>
+              <option value="c3">Course #3 (Stbd • W): Start (A) – C – B – C – B – Fin (A)</option>
+              <option value="c4">Course #4 (Port • E): Start (A) – B – C – B – C – Fin (A)</option>
+              <option value="c5">Course #5 (Stbd • S): Start (A) – C – A – C – B – Fin (A)</option>
+              <option value="c6">Course #6 (Port • N): Start (A) – C – A – B – C – Fin (A)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="nwLegSelect">Select Upcoming Leg</label>
+            <select id="nwLegSelect" onchange="nwLegChanged()"></select>
+          </div>
+        </div>
+        <div class="hint">Click any row in the course breakdown table on the right to preview apparent wind angles and send that mark directly to the Layline Calculator tab.</div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Gulf Harbour Mark Coordinates (2026)</span>
+          <button class="small" onclick="sendActiveLegToLayline()">Send Leg to Layline Tab →</button>
+        </h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Mark</th>
+              <th>Latitude</th>
+              <th>Longitude</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>GH Start / Fin</strong></td><td>36° 38.550' S</td><td>174° 47.200' E</td><td>Start / Finish Line</td></tr>
+            <tr><td><strong>Mark A</strong></td><td>36° 38.170' S</td><td>174° 47.670' E</td><td>North / Windward Mark</td></tr>
+            <tr><td><strong>Mark B</strong></td><td>36° 38.880' S</td><td>174° 46.820' E</td><td>West / Wing Mark</td></tr>
+            <tr><td><strong>Mark C</strong></td><td>36° 39.130' S</td><td>174° 48.030' E</td><td>South / Leeward Mark</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>
+          <span>Next Leg Wind &amp; Course Vector Plot</span>
+          <span id="nwDiagramBadge" style="color:var(--accent);font-size:0.78rem;">TWD --° • Leg --</span>
+        </h2>
+        <div class="radar-wrap">
+          <canvas id="nwCanvas" width="540" height="320"></canvas>
+        </div>
+        <div class="radar-legend">
+          <span><strong style="color:#38bdf8;">↓</strong> True Wind (TWD)</span>
+          <span><strong style="color:#fbbf24;">→</strong> Leg Course &amp; TWA</span>
+          <span><strong style="color:#34d399;">↗</strong> Predicted Apparent Wind</span>
+          <span><strong style="color:#f59e0b;">●</strong> Course Marks</span>
+        </div>
+        <div class="hint">Shows true wind direction, leg heading vs. TWA/no-go sector, predicted apparent wind vector, and Gulf Harbour course marks.</div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Full Course Leg-by-Leg Wind Breakdown</span>
+          <span id="nwTotalCourseDist" style="color:var(--muted);font-size:0.78rem;">Total: -- nm</span>
+        </h2>
+        <div style="overflow-x:auto;">
+          <table id="nwLegsTable">
+            <thead>
+              <tr>
+                <th>Leg</th>
+                <th>Brg (°T/°M)</th>
+                <th>Dist</th>
+                <th>TWA</th>
+                <th>Pred AWA / AWS</th>
+                <th>Sail / Mode</th>
+              </tr>
+            </thead>
+            <tbody id="nwLegsTbody"></tbody>
+          </table>
+        </div>
+        <div class="hint" style="margin-top:10px;">Tap any leg row to inspect it and load its destination mark into Tab 3 (Layline Calc).</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================================== -->
+<!-- TAB 3: UPWIND LAYLINE CALCULATOR                                      -->
+<!-- ===================================================================== -->
+<section id="tab-layline" class="tab-panel">
+  <div id="llHeroBanner" class="hero-banner status-blue">
+    <div>
+      <div id="llHeroVerdict" class="hero-verdict">UPWIND BEAT — CALCULATING LAYLINES</div>
+      <div id="llHeroSub" class="hero-sub">Tracks distance and time to Starboard and Port laylines</div>
+    </div>
+    <div class="countdown-box">
+      <div class="countdown-label">Time to Layline / Mark</div>
+      <div id="llHeroTimerVal" class="countdown-val">--:--</div>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-label">Rhumb Line (True / Mag)</div>
+      <div id="llKpiRhumb" class="kpi-value">--°T</div>
+      <div id="llKpiDist" class="kpi-sub">Dist: -- nm (-- m)</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Rhumb Off Wind &amp; Mode</div>
+      <div id="llKpiTwa" class="kpi-value">--° off TWD</div>
+      <div id="llKpiModeSub" class="kpi-sub">Tack Angle: 42° TWA</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Close-Hauled Target</div>
+      <div id="llKpiAppWind" class="kpi-value">--° AWA</div>
+      <div id="llKpiAwsSub" class="kpi-sub">AWS: -- kt • Polar: -- kt</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Active Tack &amp; Layline</div>
+      <div id="llKpiActiveTack" class="kpi-value">--</div>
+      <div id="llKpiLaylineDist" class="kpi-sub">To Layline: -- m</div>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <div>
+      <div class="card">
+        <h2>
+          <span>Upwind Wind &amp; Tacking Parameters</span>
+          <span style="color:var(--muted);font-size:0.78rem;">Var: 21.0°E</span>
+        </h2>
+        <div class="form-row-3">
+          <div class="form-group">
+            <label for="llTwdInput">True Wind Dir (TWD °T)</label>
+            <input type="number" id="llTwdInput" min="0" max="360" step="1" onchange="syncWindFromInputs('ll')">
+          </div>
+          <div class="form-group">
+            <label for="llTwsInput">True Wind Speed (TWS kt)</label>
+            <input type="number" id="llTwsInput" min="2" max="45" step="0.5" onchange="syncWindFromInputs('ll')">
+          </div>
+          <div class="form-group">
+            <label for="llTackAngleInput">Tack Angle (TWA°)</label>
+            <input type="number" id="llTackAngleInput" value="42" min="32" max="55" step="1" onchange="saveAllState(); updateAllTabs();">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="llTackLossInput">Tack Loss / Alert Buffer (m)</label>
+            <input type="number" id="llTackLossInput" value="15" min="0" max="100" step="5" onchange="saveAllState(); updateAllTabs();">
+          </div>
+          <div class="form-group">
+            <label for="llMarkSelect">Target Windward Mark</label>
+            <select id="llMarkSelect" onchange="llMarkPresetChanged()">
+              <option value="A">Mark A (36°38.170'S 174°47.670'E)</option>
+              <option value="B">Mark B (36°38.880'S 174°46.820'E)</option>
+              <option value="C">Mark C (36°39.130'S 174°48.030'E)</option>
+              <option value="START">GH Start / Finish Line</option>
+              <option value="CUSTOM">Custom Coordinates</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="llMarkLat">Target Mark Lat</label>
+            <input type="text" id="llMarkLat" onchange="llManualMarkChanged()">
+          </div>
+          <div class="form-group">
+            <label for="llMarkLon">Target Mark Lon</label>
+            <input type="text" id="llMarkLon" onchange="llManualMarkChanged()">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>Boat Position &amp; Heading</span>
+          <button class="small" onclick="llResetSim()">Reset Upwind Sim</button>
+        </h2>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="llBoatLat">Boat Lat</label>
+            <input type="text" id="llBoatLat" onchange="syncBoatFromInputs('ll')">
+          </div>
+          <div class="form-group">
+            <label for="llBoatLon">Boat Lon</label>
+            <input type="text" id="llBoatLon" onchange="syncBoatFromInputs('ll')">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="llBoatCog">Boat Heading / COG (°T)</label>
+            <input type="number" id="llBoatCog" min="0" max="360" step="1" onchange="syncBoatFromInputs('ll')">
+          </div>
+          <div class="form-group">
+            <label for="llBoatSog">Boat Speed / SOG (kt)</label>
+            <input type="number" id="llBoatSog" min="0" max="25" step="0.1" onchange="syncBoatFromInputs('ll')">
+          </div>
+        </div>
+
+        <div class="layline-grid">
+          <div class="layline-box stbd">
+            <div class="layline-title">Starboard Tack (Wind on Stbd)</div>
+            <div id="llStbdHdg" class="layline-metric">008°T (347°M)</div>
+            <div id="llStbdDist" class="layline-detail">To Stbd Layline: -- m (--s)</div>
+          </div>
+          <div class="layline-box port">
+            <div class="layline-title">Port Tack (Wind on Port)</div>
+            <div id="llPortHdg" class="layline-metric">092°T (071°M)</div>
+            <div id="llPortDist" class="layline-detail">To Port Layline: -- m (--s)</div>
+          </div>
+        </div>
+        <div id="llSummaryText" class="hint" style="margin-top:8px; color:var(--text);"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>
+          <span>Upwind Layline &amp; Two-Tack Plot</span>
+          <span id="llLongTackBadge" style="color:var(--accent);font-size:0.78rem;">Long Tack: --</span>
+        </h2>
+        <div class="radar-wrap">
+          <canvas id="llCanvas" width="540" height="410"></canvas>
+        </div>
+        <div class="radar-legend">
+          <span><strong style="color:#10b981;">---</strong> Stbd Layline</span>
+          <span><strong style="color:#ef4444;">---</strong> Port Layline</span>
+          <span><strong style="color:#fbbf24;">—</strong> Optimal 2-Tack Path</span>
+          <span><strong style="color:#38bdf8;">▲</strong> Boat (Drag in Sim)</span>
+        </div>
+        <div class="hint">Drag the boat in Sim Mode to watch how approaching either dashed layline triggers the <strong>TACK NOW</strong> alert before you overstand.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+const R_EARTH = 6371000;
+const KTS_TO_MS = 0.514444;
+const MS_TO_KTS = 1 / KTS_TO_MS;
+const NM_TO_M = 1852;
+const MAG_VAR = 21.0; // Gulf Harbour 2026 East variation
+
+const MARKS = {
+  START: { code: 'START', name: 'GH Start/Fin', lat: -(36 + 38.550 / 60), lon: 174 + 47.200 / 60 },
+  A:     { code: 'A',     name: 'Mark A',       lat: -(36 + 38.170 / 60), lon: 174 + 47.670 / 60 },
+  B:     { code: 'B',     name: 'Mark B',       lat: -(36 + 38.880 / 60), lon: 174 + 46.820 / 60 },
+  C:     { code: 'C',     name: 'Mark C',       lat: -(36 + 39.130 / 60), lon: 174 + 48.030 / 60 }
+};
+
+const COURSES = {
+  c1: ['A', 'B', 'A', 'C', 'B', 'A'],
+  c2: ['A', 'B', 'A', 'B', 'C', 'A'],
+  c3: ['A', 'C', 'B', 'C', 'B', 'A'],
+  c4: ['A', 'B', 'C', 'B', 'C', 'A'],
+  c5: ['A', 'C', 'A', 'C', 'B', 'A'],
+  c6: ['A', 'C', 'A', 'B', 'C', 'A']
+};
+
+let state = {
+  activeTab: 'start',
+  mode: 'sim',
+  // Shared boat & wind state
+  boat: { lat: -36.64650, lon: 174.78650, sog: 6.2, cog: 8 },
+  twd: 50,
+  tws: 14.0,
+  sailMode: 'spin',
+  // Tab 1: Start Line
+  slStbd: { lat: -36.64220, lon: 174.78850 },
+  slPort: { lat: -36.64290, lon: 174.78560 },
+  slTargetGunMs: null,
+  slBoatLen: 12.8,
+  slBowOffset: 10.5,
+  // Tab 2: Next Leg Wind
+  nwCourse: 'c1',
+  nwLegIndex: 0,
+  // Tab 3: Layline
+  llTackAngle: 42,
+  llTackLoss: 15,
+  llMarkCode: 'A',
+  llMark: { lat: MARKS.A.lat, lon: MARKS.A.lon }
+};
+
+let hasLiveFix = false;
+let slDragging = false, slTransform = null;
+let llDragging = false, llTransform = null;
+
+function norm360(d) { return ((d % 360) + 360) % 360; }
+function angleDiffSigned(a, b) { return ((a - b + 540) % 360) - 180; }
+
+function parseCoord(str) {
+  if (typeof str === 'number') return str;
+  if (!str) return NaN;
+  let s = str.trim().toUpperCase();
+  let sign = 1;
+  if (s.includes('S') || s.includes('W') || s.startsWith('-')) sign = -1;
+  s = s.replace(/[NSEW+-]/g, ' ').trim();
+  const parts = s.split(/[\s°'"]+/).filter(Boolean).map(Number);
+  if (parts.length === 1 && !isNaN(parts[0])) return sign * Math.abs(parts[0]);
+  if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+    return sign * (Math.abs(parts[0]) + parts[1] / 60 + (parts[2] || 0) / 3600);
+  }
+  return NaN;
+}
+
+function toLocalXY(lat, lon, refLat, refLon) {
+  const latRad = refLat * Math.PI / 180;
+  return {
+    x: (lon - refLon) * (Math.PI / 180) * R_EARTH * Math.cos(latRad),
+    y: (lat - refLat) * (Math.PI / 180) * R_EARTH
+  };
+}
+
+function fromLocalXY(x, y, refLat, refLon) {
+  const latRad = refLat * Math.PI / 180;
+  return {
+    lat: refLat + (y / R_EARTH) * (180 / Math.PI),
+    lon: refLon + (x / (R_EARTH * Math.cos(latRad))) * (180 / Math.PI)
+  };
+}
+
+function calcBearingAndDist(lat1, lon1, lat2, lon2) {
+  const p1 = lat1 * Math.PI / 180;
+  const p2 = lat2 * Math.PI / 180;
+  const dp = (lat2 - lat1) * Math.PI / 180;
+  const dl = (lon2 - lon1) * Math.PI / 180;
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  const bearing = norm360(Math.atan2(y, x) * 180 / Math.PI);
+  const a = Math.sin(dp / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) ** 2;
+  const dist = 2 * R_EARTH * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return { bearing, dist };
+}
+
+// Lotus 1280 Polar Performance Model
+function getLotus1280Polar(twaDeg, tws, sailMode) {
+  const twa = Math.abs(twaDeg);
+  const hullMax = 8.4;
+  const windFactor = Math.min(1.06, Math.pow(tws / 16, 0.58));
+  let angleFactor = 0.75;
+  let pointOfSail = 'Close Reach';
+  let recommendedSail = 'Jib + Main';
+
+  if (twa < 38) {
+    angleFactor = 0.55 * (twa / 38);
+    pointOfSail = 'Pinching / No-Go';
+    recommendedSail = 'Beat (Tack)';
+  } else if (twa <= 52) {
+    angleFactor = 0.74 + (twa - 38) * 0.008;
+    pointOfSail = 'Close-Hauled Beat';
+    recommendedSail = 'Genoa/Jib + Main';
+  } else if (twa <= 75) {
+    angleFactor = 0.85 + (twa - 52) * 0.005;
+    pointOfSail = 'Fetch / Close Reach';
+    recommendedSail = 'Genoa + Main';
+  } else if (twa <= 105) {
+    angleFactor = 0.97 + Math.sin(((twa - 75) / 30) * Math.PI) * 0.04;
+    pointOfSail = 'Beam Reach';
+    recommendedSail = sailMode === 'spin' && tws < 18 ? 'Code 0 / Reach Spin' : 'Full Main + Genoa';
+  } else if (twa <= 145) {
+    angleFactor = sailMode === 'spin'
+      ? 1.04 - (twa - 105) * 0.0018
+      : 0.91 - (twa - 105) * 0.0032;
+    pointOfSail = 'Broad Reach';
+    recommendedSail = sailMode === 'spin' ? 'Spinnaker' : 'Poled Genoa';
+  } else {
+    angleFactor = sailMode === 'spin'
+      ? 0.95 - (twa - 145) * 0.0042
+      : 0.75 - (twa - 145) * 0.0052;
+    pointOfSail = 'Square Run';
+    recommendedSail = sailMode === 'spin' ? 'Symmetric / Gybe Angles' : 'Wing-on-Wing';
+  }
+
+  const targetBsp = Math.max(2.0, hullMax * windFactor * angleFactor);
+  const twaRad = twa * Math.PI / 180;
+  const awX = tws * Math.sin(twaRad);
+  const awY = tws * Math.cos(twaRad) + targetBsp;
+  const aws = Math.hypot(awX, awY);
+  const awa = Math.atan2(awX, awY) * 180 / Math.PI;
+
+  return { targetBsp, aws, awa, pointOfSail, recommendedSail };
+}
+
+function switchTab(tabName) {
+  state.activeTab = tabName;
+  ['start', 'wind', 'layline'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('active', t === tabName);
+    document.getElementById(`tabBtn-${t}`).classList.toggle('active', t === tabName);
+  });
+  saveAllState();
+  updateAllTabs();
+}
+
+function loadAllState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('lotus1280_suite_v1'));
+    if (saved) state = { ...state, ...saved };
+  } catch (e) {}
+  if (!state.slTargetGunMs || state.slTargetGunMs < Date.now() - 3600000) {
+    state.slTargetGunMs = Date.now() + 5 * 60 * 1000;
+  }
+  syncAllInputsFromState();
+}
+
+function saveAllState() {
+  state.slBoatLen = parseFloat(document.getElementById('slBoatLenInput').value) || 12.8;
+  const offVal = parseFloat(document.getElementById('slBowOffsetInput').value);
+  state.slBowOffset = !isNaN(offVal) && offVal >= 0 ? offVal : 10.5;
+  state.llTackAngle = parseFloat(document.getElementById('llTackAngleInput').value) || 42;
+  const lossVal = parseFloat(document.getElementById('llTackLossInput').value);
+  state.llTackLoss = !isNaN(lossVal) && lossVal >= 0 ? lossVal : 15;
+  try {
+    localStorage.setItem('lotus1280_suite_v1', JSON.stringify(state));
+  } catch (e) {}
+}
+
+function syncAllInputsFromState() {
+  // Mode badge
+  const badge = document.getElementById('gpsStatusBadge');
+  const btn = document.getElementById('toggleModeBtn');
+  if (state.mode === 'live') {
+    badge.className = 'badge live';
+    badge.textContent = hasLiveFix ? 'GPS: LIVE FIX' : 'GPS: Searching...';
+    btn.textContent = 'Switch to Sim Mode';
+  } else {
+    badge.className = 'badge sim';
+    badge.textContent = 'MODE: SIMULATOR';
+    btn.textContent = 'Switch to Live GPS';
+  }
+
+  // Shared boat inputs across Tab 1 and Tab 3
+  ['sl', 'll'].forEach(prefix => {
+    document.getElementById(`${prefix}BoatLat`).value = state.boat.lat.toFixed(6);
+    document.getElementById(`${prefix}BoatLon`).value = state.boat.lon.toFixed(6);
+    document.getElementById(`${prefix}BoatSog`).value = state.boat.sog.toFixed(1);
+    document.getElementById(`${prefix}BoatCog`).value = Math.round(state.boat.cog);
+  });
+
+  // Shared wind inputs across Tab 2 and Tab 3
+  document.getElementById('nwTwdInput').value = Math.round(state.twd);
+  document.getElementById('nwTwsInput').value = state.tws;
+  document.getElementById('nwSailModeSelect').value = state.sailMode;
+  document.getElementById('llTwdInput').value = Math.round(state.twd);
+  document.getElementById('llTwsInput').value = state.tws;
+
+  // Tab 1 specific
+  document.getElementById('slStbdLat').value = state.slStbd.lat.toFixed(6);
+  document.getElementById('slStbdLon').value = state.slStbd.lon.toFixed(6);
+  document.getElementById('slPortLat').value = state.slPort.lat.toFixed(6);
+  document.getElementById('slPortLon').value = state.slPort.lon.toFixed(6);
+  document.getElementById('slBoatLenInput').value = state.slBoatLen;
+  document.getElementById('slBowOffsetInput').value = state.slBowOffset;
+
+  const d = new Date(state.slTargetGunMs);
+  document.getElementById('slStartTimeInput').value =
+    `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+
+  // Tab 2 specific
+  document.getElementById('nwCourseSelect').value = state.nwCourse;
+  populateLegDropdown();
+
+  // Tab 3 specific
+  document.getElementById('llTackAngleInput').value = state.llTackAngle;
+  document.getElementById('llTackLossInput').value = state.llTackLoss;
+  document.getElementById('llMarkSelect').value = state.llMarkCode;
+  document.getElementById('llMarkLat').value = state.llMark.lat.toFixed(6);
+  document.getElementById('llMarkLon').value = state.llMark.lon.toFixed(6);
+}
+
+function syncBoatFromInputs(srcPrefix) {
+  const lat = parseCoord(document.getElementById(`${srcPrefix}BoatLat`).value);
+  const lon = parseCoord(document.getElementById(`${srcPrefix}BoatLon`).value);
+  const sog = parseFloat(document.getElementById(`${srcPrefix}BoatSog`).value);
+  const cog = parseFloat(document.getElementById(`${srcPrefix}BoatCog`).value);
+  if (!isNaN(lat)) state.boat.lat = lat;
+  if (!isNaN(lon)) state.boat.lon = lon;
+  if (!isNaN(sog)) state.boat.sog = Math.max(0, sog);
+  if (!isNaN(cog)) state.boat.cog = norm360(cog);
+  syncAllInputsFromState();
+  saveAllState();
+  updateAllTabs();
+}
+
+function syncWindFromInputs(srcPrefix) {
+  const twd = parseFloat(document.getElementById(`${srcPrefix}TwdInput`).value);
+  const tws = parseFloat(document.getElementById(`${srcPrefix}TwsInput`).value);
+  if (!isNaN(twd)) state.twd = norm360(twd);
+  if (!isNaN(tws)) state.tws = Math.max(1, tws);
+  if (srcPrefix === 'nw') {
+    state.sailMode = document.getElementById('nwSailModeSelect').value;
+  }
+  syncAllInputsFromState();
+  saveAllState();
+  updateAllTabs();
+}
+
+function toggleMode() {
+  state.mode = state.mode === 'live' ? 'sim' : 'live';
+  syncAllInputsFromState();
+  saveAllState();
+  updateAllTabs();
+}
+
+function startGPS() {
+  if (!('geolocation' in navigator)) return;
+  navigator.geolocation.watchPosition(
+    (pos) => {
+      hasLiveFix = true;
+      if (state.mode === 'live') {
+        state.boat.lat = pos.coords.latitude;
+        state.boat.lon = pos.coords.longitude;
+        if (pos.coords.speed !== null && !isNaN(pos.coords.speed)) {
+          state.boat.sog = pos.coords.speed * MS_TO_KTS;
+        }
+        if (pos.coords.heading !== null && !isNaN(pos.coords.heading)) {
+          state.boat.cog = pos.coords.heading;
+        }
+        syncAllInputsFromState();
+        updateAllTabs();
+      }
+    },
+    () => { hasLiveFix = false; },
+    { enableHighAccuracy: true, maximumAge: 1000, timeout: 10000 }
+  );
+}
+
+// =========================================================================
+// TAB 1 LOGIC: START LINE CALCULATOR
+// =========================================================================
+function slSyncSequence(mins) {
+  state.slTargetGunMs = Date.now() + mins * 60 * 1000;
+  syncAllInputsFromState();
+  saveAllState();
+  updateStartLineTab();
+}
+
+function slTrimGun(sec) {
+  state.slTargetGunMs += sec * 1000;
+  syncAllInputsFromState();
+  saveAllState();
+  updateStartLineTab();
+}
+
+function slManualStartTimeChanged() {
+  const val = document.getElementById('slStartTimeInput').value;
+  if (!val) return;
+  const [hh, mm, ss] = val.split(':').map(Number);
+  const now = new Date();
+  const target = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hh || 0, mm || 0, ss || 0, 0);
+  if (target.getTime() < now.getTime() - 12 * 3600 * 1000) target.setDate(target.getDate() + 1);
+  state.slTargetGunMs = target.getTime();
+  saveAllState();
+  updateStartLineTab();
+}
+
+function slParseCoords() {
+  const sLat = parseCoord(document.getElementById('slStbdLat').value);
+  const sLon = parseCoord(document.getElementById('slStbdLon').value);
+  const pLat = parseCoord(document.getElementById('slPortLat').value);
+  const pLon = parseCoord(document.getElementById('slPortLon').value);
+  if (!isNaN(sLat)) state.slStbd.lat = sLat;
+  if (!isNaN(sLon)) state.slStbd.lon = sLon;
+  if (!isNaN(pLat)) state.slPort.lat = pLat;
+  if (!isNaN(pLon)) state.slPort.lon = pLon;
+  saveAllState();
+  updateStartLineTab();
+}
+
+function slPingEnd(which) {
+  const cogRad = state.boat.cog * Math.PI / 180;
+  const bowLL = fromLocalXY(state.slBowOffset * Math.sin(cogRad), state.slBowOffset * Math.cos(cogRad), state.boat.lat, state.boat.lon);
+  if (which === 'stbd') state.slStbd = bowLL;
+  else state.slPort = bowLL;
+  syncAllInputsFromState();
+  saveAllState();
+  updateStartLineTab();
+}
+
+function slSwapEnds() {
+  const tmp = { ...state.slStbd };
+  state.slStbd = { ...state.slPort };
+  state.slPort = tmp;
+  syncAllInputsFromState();
+  saveAllState();
+  updateStartLineTab();
+}
+
+function slResetSim() {
+  state.mode = 'sim';
+  const midLat = (state.slStbd.lat + state.slPort.lat) / 2;
+  const midLon = (state.slStbd.lon + state.slPort.lon) / 2;
+  const pStbd = toLocalXY(state.slStbd.lat, state.slStbd.lon, midLat, midLon);
+  const pPort = toLocalXY(state.slPort.lat, state.slPort.lon, midLat, midLon);
+  const vx = pStbd.x - pPort.x, vy = pStbd.y - pPort.y;
+  const len = Math.hypot(vx, vy) || 1;
+  const nx = vy / len, ny = -vx / len;
+  const pos = fromLocalXY(nx * 210, ny * 210, midLat, midLon);
+  state.boat.lat = pos.lat;
+  state.boat.lon = pos.lon;
+  state.boat.sog = 5.6;
+  state.boat.cog = calcBearingAndDist(pos.lat, pos.lon, midLat, midLon).bearing;
+  syncAllInputsFromState();
+  saveAllState();
+  updateAllTabs();
+}
+
+function updateStartLineTab() {
+  const now = new Date();
+  document.getElementById('slClockNow').textContent = now.toTimeString().split(' ')[0];
+
+  const midLat = (state.slStbd.lat + state.slPort.lat) / 2;
+  const midLon = (state.slStbd.lon + state.slPort.lon) / 2;
+  const A = toLocalXY(state.slPort.lat, state.slPort.lon, midLat, midLon);
+  const B = toLocalXY(state.slStbd.lat, state.slStbd.lon, midLat, midLon);
+  const P = toLocalXY(state.boat.lat, state.boat.lon, midLat, midLon);
+
+  const cogRad = state.boat.cog * Math.PI / 180;
+  const Bow = {
+    x: P.x + state.slBowOffset * Math.sin(cogRad),
+    y: P.y + state.slBowOffset * Math.cos(cogRad)
+  };
+
+  const ABx = B.x - A.x, ABy = B.y - A.y;
+  const lineLen = Math.hypot(ABx, ABy);
+  const ux = lineLen > 0 ? ABx / lineLen : 1;
+  const uy = lineLen > 0 ? ABy / lineLen : 0;
+  const courseNx = -uy, courseNy = ux;
+
+  const cockpitSignedDist = (P.x - A.x) * courseNx + (P.y - A.y) * courseNy;
+  const cockpitDist = Math.abs(cockpitSignedDist);
+
+  const bowAPx = Bow.x - A.x, bowAPy = Bow.y - A.y;
+  const signedDist = bowAPx * courseNx + bowAPy * courseNy;
+  const distToLine = Math.abs(signedDist);
+  const isOCS = signedDist > 0;
+
+  const t = lineLen > 0 ? (bowAPx * ux + bowAPy * uy) / lineLen : 0.5;
+  const closestX = A.x + t * ABx;
+  const closestY = A.y + t * ABy;
+
+  // Direct distances from Bow Tip to Pin End (A) and Committee Boat End (B)
+  const distToPin = Math.hypot(Bow.x - A.x, Bow.y - A.y);
+  const distToBoatEnd = Math.hypot(Bow.x - B.x, Bow.y - B.y);
+  const outsidePinM = t < 0 ? Math.abs(t) * lineLen : 0;
+  const outsideBoatM = t > 1 ? (t - 1) * lineLen : 0;
+  const isInsideGate = t >= 0 && t <= 1;
+
+  // Distance to closest valid point ON the start line segment [A, B]
+  const tClamped = Math.max(0, Math.min(1, t));
+  const segX = A.x + tClamped * ABx;
+  const segY = A.y + tClamped * ABy;
+  const distToValidGate = Math.hypot(Bow.x - segX, Bow.y - segY);
+
+  const effPerpOffset = state.slBowOffset * (Math.sin(cogRad) * courseNx + Math.cos(cogRad) * courseNy);
+  const timeToGunSec = (state.slTargetGunMs - Date.now()) / 1000;
+  const sogMs = state.boat.sog * KTS_TO_MS;
+  const activeDistForTiming = isInsideGate ? distToLine : distToValidGate;
+  const etaSec = (!isOCS && sogMs > 0.05) ? (activeDistForTiming / sogMs) : Infinity;
+  const vmcKts = (sogMs * Math.sin(cogRad) * courseNx + sogMs * Math.cos(cogRad) * courseNy) * MS_TO_KTS;
+  const reqSogKts = (!isOCS && timeToGunSec > 0.5) ? (activeDistForTiming / timeToGunSec) * MS_TO_KTS : null;
+  const lineBearing = calcBearingAndDist(state.slPort.lat, state.slPort.lon, state.slStbd.lat, state.slStbd.lon).bearing;
+
+  const absSec = Math.abs(Math.round(timeToGunSec));
+  document.getElementById('slCountdownDisplay').textContent =
+    `${timeToGunSec < 0 ? '+' : ''}${String(Math.floor(absSec / 60)).padStart(2,'0')}:${String(absSec % 60).padStart(2,'0')}`;
+
+  const boatLens = (distToLine / state.slBoatLen).toFixed(1);
+  document.getElementById('slKpiDist').textContent = `${distToLine.toFixed(1)} m`;
+  document.getElementById('slKpiBoatLengths').textContent = isInsideGate
+    ? `Cockpit: ${cockpitDist.toFixed(1)} m (${boatLens} BL)`
+    : `To Valid Gate: ${distToValidGate.toFixed(1)} m`;
+
+  document.getElementById('slKpiEndsDist').textContent = `${Math.round(distToBoatEnd)}m / ${Math.round(distToPin)}m`;
+  const gateStatusEl = document.getElementById('slKpiGatePos');
+  if (isInsideGate) {
+    const pctBoat = Math.round(t * 100);
+    gateStatusEl.textContent = `Inside Gate (${pctBoat}% toward Boat)`;
+    gateStatusEl.style.color = '#34d399';
+  } else if (outsidePinM > 0) {
+    gateStatusEl.textContent = `⚠️ ${Math.round(outsidePinM)}m OUTSIDE Pin End`;
+    gateStatusEl.style.color = '#fbbf24';
+  } else {
+    gateStatusEl.textContent = `⚠️ ${Math.round(outsideBoatM)}m OUTSIDE Boat End`;
+    gateStatusEl.style.color = '#fbbf24';
+  }
+
+  document.getElementById('slEffOffsetReadout').textContent =
+    `${state.slBowOffset.toFixed(1)} m bow (${effPerpOffset >= 0 ? '+' : ''}${effPerpOffset.toFixed(1)} m perp)`;
+  document.getElementById('slKpiSogSub').textContent = `SOG: ${state.boat.sog.toFixed(1)} kt • VMC: ${vmcKts.toFixed(1)} kt`;
+  document.getElementById('slKpiLineInfo').textContent = `${Math.round(lineBearing)}° / ${Math.round((lineBearing + 180) % 360)}°T`;
+  document.getElementById('slKpiLineLen').textContent = `Length: ${Math.round(lineLen)} m`;
+  document.getElementById('slKpiEta').textContent = isOCS ? 'OCS' : (isFinite(etaSec) && etaSec < 3600 ? `${Math.round(etaSec)} s` : '-- s');
+
+  const paceBox = document.getElementById('slPaceBox');
+  const paceReqSogEl = document.getElementById('slPaceReqSog');
+  const paceSpeedDeltaEl = document.getElementById('slPaceSpeedDelta');
+  const pacePillEl = document.getElementById('slPacePill');
+  const paceTimeDetailEl = document.getElementById('slPaceTimeDetail');
+  paceBox.className = 'pace-box';
+
+  if (isOCS) {
+    paceBox.classList.add('pace-red');
+    paceReqSogEl.textContent = 'OCS';
+    paceSpeedDeltaEl.textContent = `Current SOG: ${state.boat.sog.toFixed(1)} kt • Bow over line by ${distToLine.toFixed(1)} m`;
+    pacePillEl.textContent = 'BOW OVER EARLY';
+    paceTimeDetailEl.textContent = isInsideGate ? 'Dip below start line before gun' : `Outside ${outsidePinM > 0 ? 'Pin' : 'Boat'} extension`;
+  } else if (timeToGunSec <= 0) {
+    paceBox.classList.add('pace-blue');
+    paceReqSogEl.textContent = 'GUN FIRED';
+    paceSpeedDeltaEl.textContent = `Current SOG: ${state.boat.sog.toFixed(1)} kt • ${Math.round(activeDistForTiming)} m remaining`;
+    pacePillEl.textContent = 'RACE UNDERWAY';
+    paceTimeDetailEl.textContent = `Elapsed: +${Math.abs(Math.round(timeToGunSec))}s past start time`;
+  } else if (reqSogKts === null || reqSogKts >= 40) {
+    paceBox.classList.add('pace-blue');
+    paceReqSogEl.textContent = reqSogKts !== null && reqSogKts >= 40 ? '>40 kt' : '-- kt';
+    paceSpeedDeltaEl.textContent = `Current SOG: ${state.boat.sog.toFixed(1)} kt • Dist: ${Math.round(activeDistForTiming)} m in ${Math.round(timeToGunSec)}s`;
+    pacePillEl.textContent = 'CHECK APPROACH';
+    paceTimeDetailEl.textContent = `Gun in ${Math.round(timeToGunSec)}s`;
+  } else {
+    const sogDiff = reqSogKts - state.boat.sog;
+    paceReqSogEl.textContent = `${reqSogKts.toFixed(1)} kt`;
+    const speedDirStr = Math.abs(sogDiff) < 0.15
+      ? 'At target speed'
+      : (sogDiff > 0 ? `Need +${sogDiff.toFixed(1)} kt faster` : `Need ${Math.abs(sogDiff).toFixed(1)} kt slower`);
+    paceSpeedDeltaEl.textContent = `Current SOG: ${state.boat.sog.toFixed(1)} kt • ${speedDirStr}`;
+
+    if (!isFinite(etaSec)) {
+      paceBox.classList.add('pace-blue');
+      pacePillEl.textContent = 'NO SPEED / ETA';
+      paceTimeDetailEl.textContent = `Gun in ${Math.round(timeToGunSec)}s • ${Math.round(activeDistForTiming)} m to ${isInsideGate ? 'line' : 'gate'}`;
+    } else {
+      const marginSec = timeToGunSec - etaSec;
+      const absSecDiff = Math.abs(Math.round(marginSec));
+      if (absSecDiff <= 3) {
+        paceBox.classList.add('pace-green');
+        pacePillEl.textContent = `ON TIME (±${absSecDiff}s)`;
+        paceTimeDetailEl.textContent = `ETA ${Math.round(etaSec)}s vs Gun ${Math.round(timeToGunSec)}s • Hold current pace`;
+      } else if (marginSec > 3) {
+        paceBox.classList.add('pace-amber');
+        pacePillEl.textContent = `EARLY BY +${absSecDiff}s`;
+        paceTimeDetailEl.textContent = `Arriving ${absSecDiff}s early (ETA ${Math.round(etaSec)}s vs Gun ${Math.round(timeToGunSec)}s) • Burn ${absSecDiff}s`;
+      } else {
+        paceBox.classList.add('pace-blue');
+        pacePillEl.textContent = `LATE BY -${absSecDiff}s`;
+        paceTimeDetailEl.textContent = `Arriving ${absSecDiff}s late (ETA ${Math.round(etaSec)}s vs Gun ${Math.round(timeToGunSec)}s) • Gain ${absSecDiff}s`;
+      }
+    }
+  }
+
+  const banner = document.getElementById('slHeroBanner');
+  const verdict = document.getElementById('slHeroVerdict');
+  const sub = document.getElementById('slHeroSub');
+  const sideLabel = document.getElementById('slSideLabel');
+  banner.className = 'hero-banner';
+
+  if (isOCS) {
+    banner.classList.add('status-red');
+    verdict.textContent = `⚠️ BOW OVER EARLY (OCS) BY ${distToLine.toFixed(1)} m`;
+    sub.textContent = `Bow is ${boatLens} boat lengths across — dip back below extensions before starting`;
+    sideLabel.textContent = 'COURSE SIDE (BOW OCS)';
+    sideLabel.style.color = '#f87171';
+  } else if (timeToGunSec <= 0) {
+    banner.classList.add('status-blue');
+    verdict.textContent = `RACE STARTED — BOW ${distToLine.toFixed(1)} m TO LINE`;
+    sub.textContent = `Gun fired ${Math.abs(Math.round(timeToGunSec))}s ago • Full speed (${state.boat.sog.toFixed(1)} kt)`;
+    sideLabel.textContent = 'Pre-Start Side';
+    sideLabel.style.color = '#60a5fa';
+  } else {
+    sideLabel.textContent = 'Pre-Start Side';
+    sideLabel.style.color = '#8b9bb4';
+    const marginSec = timeToGunSec - etaSec;
+    if (!isFinite(etaSec)) {
+      banner.classList.add('status-blue');
+      verdict.textContent = `STOPPED — NEED ${reqSogKts ? reqSogKts.toFixed(1) : '--'} KT AVG`;
+      sub.textContent = `Bow is ${distToLine.toFixed(1)} m from line with ${Math.round(timeToGunSec)}s left`;
+    } else if (Math.abs(marginSec) <= 3) {
+      banner.classList.add('status-green');
+      verdict.textContent = `ON TIME (±${Math.abs(Math.round(marginSec))}s) — HOLD PACE`;
+      sub.textContent = `Bow crosses right at 00:00 • Maintain ${reqSogKts.toFixed(1)} kt SOG`;
+    } else if (marginSec > 3) {
+      banner.classList.add('status-amber');
+      verdict.textContent = `+${Math.round(marginSec)}s EARLY — BURN TIME`;
+      sub.textContent = `Kill ${Math.round(marginSec)}s or ease down to ${reqSogKts.toFixed(1)} kt SOG`;
+    } else {
+      banner.classList.add('status-blue');
+      verdict.textContent = `-${Math.abs(Math.round(marginSec))}s LATE — ACCELERATE`;
+      sub.textContent = `Need ${reqSogKts.toFixed(1)} kt avg SOG now (+${(reqSogKts - state.boat.sog).toFixed(1)} kt)`;
+    }
+  }
+
+  // Draw Start Line Canvas
+  const canvas = document.getElementById('slCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const xs = [A.x, B.x, P.x, Bow.x], ys = [A.y, B.y, P.y, Bow.y];
+  const minX = Math.min(...xs), maxX = Math.max(...xs);
+  const minY = Math.min(...ys), maxY = Math.max(...ys);
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const span = Math.max(maxX - minX, maxY - minY, 120);
+  const scale = (Math.min(W, H) * 0.68) / span;
+
+  const toC = (x, y) => ({ x: W / 2 + (x - cx) * scale, y: H / 2 - (y - cy) * scale });
+  const fromC = (px, py) => ({ x: cx + (px - W / 2) / scale, y: cy - (py - H / 2) / scale });
+  slTransform = { fromC, midLat, midLon };
+
+  const cMid = toC(0, 0);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
+  ctx.lineWidth = 1;
+  for (let r = 50; r <= 1000; r += 50) {
+    ctx.beginPath(); ctx.arc(cMid.x, cMid.y, r * scale, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  const cA = toC(A.x, A.y), cB = toC(B.x, B.y);
+  const dx = cB.x - cA.x, dy = cB.y - cA.y;
+  ctx.save();
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)';
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath(); ctx.moveTo(cA.x - dx * 2, cA.y - dy * 2); ctx.lineTo(cB.x + dx * 2, cB.y + dy * 2); ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(cA.x, cA.y); ctx.lineTo(cB.x, cB.y); ctx.stroke();
+
+  const cP = toC(P.x, P.y), cBow = toC(Bow.x, Bow.y), cCl = toC(closestX, closestY), cSeg = toC(segX, segY);
+
+  // Direct range lines from Bow to Pin (A) and Boat (B)
+  ctx.save();
+  ctx.strokeStyle = 'rgba(167, 139, 250, 0.55)';
+  ctx.lineWidth = 1.4;
+  ctx.setLineDash([3, 4]);
+  ctx.beginPath(); ctx.moveTo(cBow.x, cBow.y); ctx.lineTo(cA.x, cA.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cBow.x, cBow.y); ctx.lineTo(cB.x, cB.y); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#c4b5fd';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`${Math.round(distToPin)}m`, (cBow.x + cA.x) / 2 - 18, (cBow.y + cA.y) / 2);
+  ctx.fillText(`${Math.round(distToBoatEnd)}m`, (cBow.x + cB.x) / 2 + 6, (cBow.y + cB.y) / 2);
+
+  // Perpendicular line to start line (or extension)
+  ctx.save();
+  ctx.strokeStyle = isOCS ? '#ef4444' : (isInsideGate ? '#38bdf8' : '#f59e0b');
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(cBow.x, cBow.y); ctx.lineTo(cCl.x, cCl.y); ctx.stroke();
+  ctx.restore();
+
+  // If outside gate, also draw line to nearest valid gate endpoint
+  if (!isInsideGate) {
+    ctx.save();
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath(); ctx.moveTo(cBow.x, cBow.y); ctx.lineTo(cSeg.x, cSeg.y); ctx.stroke();
+    ctx.restore();
+  }
+
+  ctx.fillStyle = isOCS ? '#fca5a5' : (isInsideGate ? '#7dd3fc' : '#fcd34d');
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(`Line: ${distToLine.toFixed(1)}m`, (cBow.x + cCl.x) / 2 + 6, (cBow.y + cCl.y) / 2 - 6);
+
+  const cProj = toC(Bow.x + sogMs * 60 * Math.sin(cogRad), Bow.y + sogMs * 60 * Math.cos(cogRad));
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(cBow.x, cBow.y); ctx.lineTo(cProj.x, cProj.y); ctx.stroke();
+
+  ctx.strokeStyle = '#f472b6';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(cP.x, cP.y); ctx.lineTo(cBow.x, cBow.y); ctx.stroke();
+
+  ctx.fillStyle = '#ef4444'; ctx.beginPath(); ctx.arc(cA.x, cA.y, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#fecaca'; ctx.fillText('PIN (Port)', cA.x - 24, cA.y + 18);
+
+  ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(cB.x, cB.y, 7, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#a7f3d0'; ctx.fillText('BOAT (Stbd)', cB.x - 24, cB.y + 18);
+
+  ctx.save();
+  ctx.translate(cP.x, cP.y);
+  ctx.rotate(cogRad);
+  ctx.fillStyle = isOCS ? '#ef4444' : '#38bdf8';
+  ctx.strokeStyle = '#fff';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(7, 9); ctx.lineTo(0, 5); ctx.lineTo(-7, 9); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = '#f472b6'; ctx.beginPath(); ctx.arc(cBow.x, cBow.y, 4.5, 0, Math.PI * 2); ctx.fill();
+}
+
+// =========================================================================
+// TAB 2 LOGIC: NEXT LEG WIND CALCULATOR
+// =========================================================================
+function populateLegDropdown() {
+  const seq = COURSES[state.nwCourse];
+  const sel = document.getElementById('nwLegSelect');
+  sel.innerHTML = '';
+  for (let i = 0; i < seq.length - 1; i++) {
+    const fromM = MARKS[seq[i]];
+    const toM = MARKS[seq[i + 1]];
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = `Leg ${i + 1}: ${fromM.name} → ${toM.name}`;
+    sel.appendChild(opt);
+  }
+  if (state.nwLegIndex >= seq.length - 1) state.nwLegIndex = 0;
+  sel.value = state.nwLegIndex;
+}
+
+function nwCourseChanged() {
+  state.nwCourse = document.getElementById('nwCourseSelect').value;
+  state.nwLegIndex = 0;
+  populateLegDropdown();
+  saveAllState();
+  updateNextLegWindTab();
+}
+
+function nwLegChanged() {
+  state.nwLegIndex = parseInt(document.getElementById('nwLegSelect').value, 10) || 0;
+  saveAllState();
+  updateNextLegWindTab();
+}
+
+function sendActiveLegToLayline() {
+  const seq = COURSES[state.nwCourse];
+  const toCode = seq[state.nwLegIndex + 1];
+  state.llMarkCode = toCode;
+  state.llMark = { lat: MARKS[toCode].lat, lon: MARKS[toCode].lon };
+  syncAllInputsFromState();
+  saveAllState();
+  switchTab('layline');
+}
+
+function updateNextLegWindTab() {
+  const seq = COURSES[state.nwCourse];
+  const tbody = document.getElementById('nwLegsTbody');
+  tbody.innerHTML = '';
+
+  let totalDistM = 0;
+  let activeLegData = null;
+
+  for (let i = 0; i < seq.length - 1; i++) {
+    const fromM = MARKS[seq[i]];
+    const toM = MARKS[seq[i + 1]];
+    const { bearing, dist } = calcBearingAndDist(fromM.lat, fromM.lon, toM.lat, toM.lon);
+    totalDistM += dist;
+
+    const twaSigned = angleDiffSigned(bearing, state.twd);
+    const twaAbs = Math.abs(twaSigned);
+    const tackSide = twaSigned <= 0 ? 'Stbd' : 'Port';
+    const polar = getLotus1280Polar(twaAbs, state.tws, state.sailMode);
+    const magBrg = norm360(bearing - MAG_VAR);
+    const eteMin = (dist / (polar.targetBsp * KTS_TO_MS)) / 60;
+
+    const rowData = { i, fromM, toM, bearing, magBrg, dist, twaAbs, tackSide, polar, eteMin };
+    if (i === state.nwLegIndex) activeLegData = rowData;
+
+    const tr = document.createElement('tr');
+    if (i === state.nwLegIndex) tr.className = 'active-leg-row';
+    tr.onclick = () => {
+      state.nwLegIndex = i;
+      document.getElementById('nwLegSelect').value = i;
+      saveAllState();
+      updateNextLegWindTab();
+    };
+    tr.innerHTML = `
+      <td><strong>L${i + 1}:</strong> ${fromM.code}→${toM.code}</td>
+      <td>${String(Math.round(bearing)).padStart(3,'0')}°T / ${String(Math.round(magBrg)).padStart(3,'0')}°M</td>
+      <td>${(dist / NM_TO_M).toFixed(2)} nm</td>
+      <td>${Math.round(twaAbs)}° (${tackSide})</td>
+      <td><strong>${Math.round(polar.awa)}°</strong> @ ${polar.aws.toFixed(1)} kt</td>
+      <td>${polar.recommendedSail}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+
+  document.getElementById('nwTotalCourseDist').textContent = `Total Course: ${(totalDistM / NM_TO_M).toFixed(2)} nm`;
+
+  if (activeLegData) {
+    const d = activeLegData;
+    document.getElementById('nwHeroVerdict').textContent =
+      `LEG ${d.i + 1} (${d.fromM.name} → ${d.toM.name}): ${Math.round(d.polar.awa)}° AWA @ ${d.polar.aws.toFixed(1)} KT AWS`;
+    document.getElementById('nwHeroSub').textContent =
+      `${d.polar.pointOfSail} (${d.tackSide} Tack, ${Math.round(d.twaAbs)}° TWA) • Recommended: ${d.polar.recommendedSail}`;
+    document.getElementById('nwPolarBspBox').textContent = `${d.polar.targetBsp.toFixed(1)} kt`;
+
+    document.getElementById('nwKpiBearing').textContent = `${String(Math.round(d.bearing)).padStart(3,'0')}°T`;
+    document.getElementById('nwKpiMagBearing').textContent = `Mag: ${String(Math.round(d.magBrg)).padStart(3,'0')}°M (Var 21°E)`;
+    document.getElementById('nwKpiDist').textContent = `${(d.dist / NM_TO_M).toFixed(2)} nm`;
+    document.getElementById('nwKpiEte').textContent = `ETE: ${d.eteMin.toFixed(1)} min (${Math.round(d.dist)} m)`;
+    document.getElementById('nwKpiTwa').textContent = `${Math.round(d.twaAbs)}° TWA`;
+    document.getElementById('nwKpiPointSail').textContent = `${d.polar.pointOfSail} (${d.tackSide})`;
+    document.getElementById('nwKpiAwa').textContent = `${Math.round(d.polar.awa)}° AWA`;
+    document.getElementById('nwKpiAws').textContent = `AWS: ${d.polar.aws.toFixed(1)} kt • ${d.polar.recommendedSail}`;
+    drawNextLegWindDiagram(d);
+  }
+}
+
+function drawNextLegWindDiagram(d) {
+  const canvas = document.getElementById('nwCanvas');
+  if (!canvas || !d) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  document.getElementById('nwDiagramBadge').textContent =
+    `TWD ${String(Math.round(state.twd)).padStart(3,'0')}°T • Leg ${d.i + 1} (${d.fromM.code}→${d.toM.code})`;
+
+  // Left half: Tactical Wind Vector & Apparent Wind Rose
+  const roseX = Math.min(165, W * 0.30);
+  const roseY = H * 0.52;
+  const roseR = Math.min(96, H * 0.29);
+
+  // Subtle compass rings
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.14)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(roseX, roseY, roseR, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(roseX, roseY, roseR * 0.55, 0, Math.PI * 2); ctx.stroke();
+
+  // No-go / upwind tack cone (~42 deg each side of TWD)
+  const twdRad = state.twd * Math.PI / 180;
+  const coneHalf = 42 * Math.PI / 180;
+  ctx.save();
+  ctx.fillStyle = 'rgba(239, 68, 68, 0.10)';
+  ctx.beginPath();
+  ctx.moveTo(roseX, roseY);
+  ctx.arc(roseX, roseY, roseR, twdRad - Math.PI / 2 - coneHalf, twdRad - Math.PI / 2 + coneHalf);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  // True wind vector (blowing FROM twd -> arrow points TOWARD twd + 180)
+  const windToRad = norm360(state.twd + 180) * Math.PI / 180;
+  const twFromX = roseX - Math.sin(twdRad) * roseR * 0.92;
+  const twFromY = roseY + Math.cos(twdRad) * roseR * 0.92;
+  const twToX = roseX + Math.sin(twdRad) * roseR * 0.92;
+  const twToY = roseY - Math.cos(twdRad) * roseR * 0.92;
+
+  ctx.save();
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 2.5;
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(twFromX, twFromY); ctx.lineTo(twToX, twToY); ctx.stroke();
+  ctx.setLineDash([]);
+  // Arrowhead showing wind direction (going toward rose center)
+  const arrAngle = Math.atan2(roseY - twFromY, roseX - twFromX);
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.moveTo(roseX, roseY);
+  ctx.lineTo(roseX - Math.cos(arrAngle - 0.35) * 11, roseY - Math.sin(arrAngle - 0.35) * 11);
+  ctx.lineTo(roseX - Math.cos(arrAngle + 0.35) * 11, roseY - Math.sin(arrAngle + 0.35) * 11);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+
+  ctx.fillStyle = '#7dd3fc';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`TWD ${Math.round(state.twd)}° (${state.tws.toFixed(1)}kt)`, roseX, roseY - roseR - 8);
+
+  // Boat / Leg course vector from center
+  const legRad = d.bearing * Math.PI / 180;
+  const legLen = roseR * 0.85;
+  const lx = roseX + Math.sin(legRad) * legLen;
+  const ly = roseY - Math.cos(legRad) * legLen;
+
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(roseX, roseY); ctx.lineTo(lx, ly); ctx.stroke();
+  ctx.fillStyle = '#fbbf24';
+  ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  // Apparent wind vector (from boat heading by AWA side)
+  const twaSigned = angleDiffSigned(d.bearing, state.twd);
+  const awaSigned = twaSigned <= 0 ? -d.polar.awa : d.polar.awa;
+  const appFromDeg = norm360(d.bearing + awaSigned);
+  const appFromRad = appFromDeg * Math.PI / 180;
+  const awLen = Math.min(roseR * 0.95, Math.max(36, (d.polar.aws / 28) * roseR));
+  const ax = roseX - Math.sin(appFromRad) * awLen;
+  const ay = roseY + Math.cos(appFromRad) * awLen;
+
+  ctx.strokeStyle = '#34d399';
+  ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(roseX, roseY); ctx.lineTo(ax, ay); ctx.stroke();
+  ctx.fillStyle = '#34d399';
+  ctx.beginPath(); ctx.arc(ax, ay, 4.5, 0, Math.PI * 2); ctx.fill();
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.fillText(`Leg ${String(Math.round(d.bearing)).padStart(3,'0')}°T • AWA ${Math.round(d.polar.awa)}°`, roseX, H - 14);
+
+  // Divider between wind rose and course map
+  const divX = W * 0.56;
+  ctx.strokeStyle = 'rgba(35, 53, 84, 0.9)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(divX, 14); ctx.lineTo(divX, H - 14); ctx.stroke();
+
+  // Right side: Gulf Harbour Course Plot
+  const mapLeft = divX + 16;
+  const mapRight = W - 16;
+  const mapTop = 24;
+  const mapBottom = H - 24;
+  const mapW = mapRight - mapLeft;
+  const mapH = mapBottom - mapTop;
+
+  const refLat = MARKS.START.lat, refLon = MARKS.START.lon;
+  const pts = Object.keys(MARKS).map(k => ({ code: k, ...toLocalXY(MARKS[k].lat, MARKS[k].lon, refLat, refLon) }));
+  const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+  const minX = Math.min(...xs) - 180, maxX = Math.max(...xs) + 180;
+  const minY = Math.min(...ys) - 180, maxY = Math.max(...ys) + 180;
+  const spanX = Math.max(100, maxX - minX);
+  const spanY = Math.max(100, maxY - minY);
+  const mScale = Math.min(mapW / spanX, mapH / spanY);
+  const mCx = (minX + maxX) / 2, mCy = (minY + maxY) / 2;
+
+  const toM = (x, y) => ({
+    x: mapLeft + mapW / 2 + (x - mCx) * mScale,
+    y: mapTop + mapH / 2 - (y - mCy) * mScale
+  });
+
+  // Draw all legs in selected course
+  const seq = COURSES[state.nwCourse];
+  for (let i = 0; i < seq.length - 1; i++) {
+    const p1 = toLocalXY(MARKS[seq[i]].lat, MARKS[seq[i]].lon, refLat, refLon);
+    const p2 = toLocalXY(MARKS[seq[i + 1]].lat, MARKS[seq[i + 1]].lon, refLat, refLon);
+    const c1 = toM(p1.x, p1.y), c2 = toM(p2.x, p2.y);
+    const isAct = i === d.i;
+    ctx.strokeStyle = isAct ? '#fbbf24' : 'rgba(148, 163, 184, 0.35)';
+    ctx.lineWidth = isAct ? 3.2 : 1.5;
+    ctx.beginPath(); ctx.moveTo(c1.x, c1.y); ctx.lineTo(c2.x, c2.y); ctx.stroke();
+  }
+
+  // Draw marks
+  pts.forEach(p => {
+    const c = toM(p.x, p.y);
+    const isLegEndpoint = p.code === d.fromM.code || p.code === d.toM.code;
+    ctx.fillStyle = isLegEndpoint ? '#f59e0b' : '#64748b';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = isLegEndpoint ? 2 : 1;
+    ctx.beginPath(); ctx.arc(c.x, c.y, isLegEndpoint ? 6.5 : 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isLegEndpoint ? '#fde68a' : '#94a3b8';
+    ctx.font = 'bold 11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(p.code === 'START' ? 'S/F' : p.code, c.x + 8, c.y + 4);
+  });
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = 'bold 11px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`Gulf Harbour (${state.nwCourse.toUpperCase()})`, mapLeft + mapW / 2, H - 10);
+}
+
+
+// =========================================================================
+// TAB 3 LOGIC: UPWIND LAYLINE CALCULATOR
+// =========================================================================
+function llMarkPresetChanged() {
+  const code = document.getElementById('llMarkSelect').value;
+  state.llMarkCode = code;
+  if (MARKS[code]) {
+    state.llMark = { lat: MARKS[code].lat, lon: MARKS[code].lon };
+  }
+  syncAllInputsFromState();
+  saveAllState();
+  updateLaylineTab();
+}
+
+function llManualMarkChanged() {
+  const lat = parseCoord(document.getElementById('llMarkLat').value);
+  const lon = parseCoord(document.getElementById('llMarkLon').value);
+  if (!isNaN(lat)) state.llMark.lat = lat;
+  if (!isNaN(lon)) state.llMark.lon = lon;
+  state.llMarkCode = 'CUSTOM';
+  document.getElementById('llMarkSelect').value = 'CUSTOM';
+  saveAllState();
+  updateLaylineTab();
+}
+
+function llResetSim() {
+  state.mode = 'sim';
+  const rhumbToMark = norm360(state.twd - 6);
+  const backRad = norm360(rhumbToMark + 180) * Math.PI / 180;
+  const ll = fromLocalXY(1400 * Math.sin(backRad), 1400 * Math.cos(backRad), state.llMark.lat, state.llMark.lon);
+  state.boat.lat = ll.lat;
+  state.boat.lon = ll.lon;
+  state.boat.cog = norm360(state.twd - state.llTackAngle);
+  state.boat.sog = 6.3;
+  syncAllInputsFromState();
+  saveAllState();
+  updateAllTabs();
+}
+
+function formatSec(sec) {
+  if (!isFinite(sec) || sec < 0) return '00:00';
+  const s = Math.round(sec);
+  return `${String(Math.floor(s / 60)).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
+}
+
+function updateLaylineTab() {
+  const B = toLocalXY(state.boat.lat, state.boat.lon, state.llMark.lat, state.llMark.lon);
+  const distToMark = Math.hypot(B.x, B.y);
+  const rhumbBearing = calcBearingAndDist(state.boat.lat, state.boat.lon, state.llMark.lat, state.llMark.lon).bearing;
+  const rhumbOffWindSigned = angleDiffSigned(rhumbBearing, state.twd);
+  const rhumbOffWindAbs = Math.abs(rhumbOffWindSigned);
+  const isUpwindBeat = rhumbOffWindAbs < state.llTackAngle;
+
+  const stbdHdg = norm360(state.twd - state.llTackAngle);
+  const portHdg = norm360(state.twd + state.llTackAngle);
+  const uStbd = { x: Math.sin(stbdHdg * Math.PI / 180), y: Math.cos(stbdHdg * Math.PI / 180) };
+  const uPort = { x: Math.sin(portHdg * Math.PI / 180), y: Math.cos(portHdg * Math.PI / 180) };
+
+  const det = uStbd.x * uPort.y - uStbd.y * uPort.x;
+  let dStbd = 0, dPort = 0;
+  if (Math.abs(det) > 1e-6) {
+    dStbd = (-B.x * uPort.y + B.y * uPort.x) / det;
+    dPort = (-uStbd.x * B.y + uStbd.y * B.x) / det;
+  }
+
+  const currentTack = angleDiffSigned(state.boat.cog, state.twd) <= 0 ? 'STBD' : 'PORT';
+  const distToStbdLayline = dPort;
+  const distToPortLayline = dStbd;
+
+  const activeTwa = isUpwindBeat ? state.llTackAngle : rhumbOffWindAbs;
+  const polar = getLotus1280Polar(activeTwa, state.tws, state.sailMode);
+  const speedMs = Math.max(0.5, (state.boat.sog > 0.5 ? state.boat.sog : polar.targetBsp) * KTS_TO_MS);
+
+  const totalBeatDist = Math.max(1, Math.max(0, dStbd) + Math.max(0, dPort));
+  const stbdPct = Math.round((Math.max(0, dStbd) / totalBeatDist) * 100);
+  const portPct = 100 - stbdPct;
+
+  const magRhumb = norm360(rhumbBearing - MAG_VAR);
+  const magStbd = norm360(stbdHdg - MAG_VAR);
+  const magPort = norm360(portHdg - MAG_VAR);
+
+  document.getElementById('llKpiRhumb').textContent = `${String(Math.round(rhumbBearing)).padStart(3,'0')}°T (${String(Math.round(magRhumb)).padStart(3,'0')}°M)`;
+  document.getElementById('llKpiDist').textContent = `Dist: ${(distToMark / NM_TO_M).toFixed(2)} nm (${Math.round(distToMark)} m)`;
+  document.getElementById('llKpiTwa').textContent = `${Math.round(rhumbOffWindAbs)}° off TWD`;
+  document.getElementById('llKpiModeSub').textContent = isUpwindBeat ? `Upwind Beat @ ${state.llTackAngle}° TWA` : 'Fetching Mark Directly';
+  document.getElementById('llKpiAppWind').textContent = `${Math.round(polar.awa)}° AWA`;
+  document.getElementById('llKpiAwsSub').textContent = `AWS: ${polar.aws.toFixed(1)} kt • Polar: ${polar.targetBsp.toFixed(1)} kt`;
+
+  document.getElementById('llStbdHdg').textContent = `${String(Math.round(stbdHdg)).padStart(3,'0')}°T (${String(Math.round(magStbd)).padStart(3,'0')}°M)`;
+  document.getElementById('llPortHdg').textContent = `${String(Math.round(portHdg)).padStart(3,'0')}°T (${String(Math.round(magPort)).padStart(3,'0')}°M)`;
+
+  document.getElementById('llStbdDist').textContent = distToStbdLayline >= 0
+    ? `To Stbd Layline: ${Math.round(distToStbdLayline)} m (${formatSec(distToStbdLayline / speedMs)})`
+    : `OVERSTOOD Stbd Layline by ${Math.abs(Math.round(distToStbdLayline))} m`;
+
+  document.getElementById('llPortDist').textContent = distToPortLayline >= 0
+    ? `To Port Layline: ${Math.round(distToPortLayline)} m (${formatSec(distToPortLayline / speedMs)})`
+    : `OVERSTOOD Port Layline by ${Math.abs(Math.round(distToPortLayline))} m`;
+
+  const banner = document.getElementById('llHeroBanner');
+  const verdict = document.getElementById('llHeroVerdict');
+  const sub = document.getElementById('llHeroSub');
+  const timerVal = document.getElementById('llHeroTimerVal');
+  banner.className = 'hero-banner';
+
+  if (!isUpwindBeat) {
+    banner.classList.add('status-green');
+    verdict.textContent = `LAYING MARK DIRECTLY — ${String(Math.round(rhumbBearing)).padStart(3,'0')}°T`;
+    sub.textContent = `Rhumb line is ${Math.round(rhumbOffWindAbs)}° off wind (outside ${state.llTackAngle}° no-go zone) • ${Math.round(polar.awa)}° AWA`;
+    timerVal.textContent = formatSec(distToMark / speedMs);
+    document.getElementById('llKpiActiveTack').textContent = 'DIRECT FETCH';
+    document.getElementById('llKpiLaylineDist').textContent = `ETA Mark: ${formatSec(distToMark / speedMs)}`;
+    document.getElementById('llLongTackBadge').textContent = 'Direct Fetch';
+    document.getElementById('llSummaryText').textContent = `No tacking required — steer ${String(Math.round(rhumbBearing)).padStart(3,'0')}°T (${String(Math.round(magRhumb)).padStart(3,'0')}°M) straight to mark.`;
+  } else {
+    const longTack = stbdPct >= portPct ? `Starboard (${stbdPct}%)` : `Port (${portPct}%)`;
+    document.getElementById('llLongTackBadge').textContent = `Long Tack: ${longTack}`;
+    document.getElementById('llSummaryText').textContent =
+      `Can't lay mark (${Math.round(rhumbOffWindAbs)}° off TWD ${Math.round(state.twd)}°T). Tack at ${state.llTackAngle}° TWA: Stbd ${String(Math.round(stbdHdg)).padStart(3,'0')}°T (${stbdPct}%), Port ${String(Math.round(portHdg)).padStart(3,'0')}°T (${portPct}%). Same ${Math.round(polar.awa)}° AWA on both tacks.`;
+
+    const activeDistToLL = currentTack === 'STBD' ? distToPortLayline : distToStbdLayline;
+    const nextTackStr = currentTack === 'STBD'
+      ? `PORT (${String(Math.round(portHdg)).padStart(3,'0')}°T)`
+      : `STBD (${String(Math.round(stbdHdg)).padStart(3,'0')}°T)`;
+    const activeTackLabel = currentTack === 'STBD' ? 'STARBOARD TACK' : 'PORT TACK';
+    document.getElementById('llKpiActiveTack').textContent = activeTackLabel;
+
+    if (activeDistToLL < -10) {
+      banner.classList.add('status-red');
+      verdict.textContent = `⚠️ OVERSTOOD LAYLINE BY ${Math.abs(Math.round(activeDistToLL))} m — TACK NOW`;
+      sub.textContent = `Past the layline! Tack onto ${nextTackStr} and crack sheets slightly to fetch mark`;
+      timerVal.textContent = 'TACK NOW';
+      document.getElementById('llKpiLaylineDist').textContent = `Overstood: +${Math.abs(Math.round(activeDistToLL))} m`;
+    } else if (activeDistToLL <= state.llTackLoss) {
+      banner.classList.add('status-amber');
+      verdict.textContent = `🔔 ON LAYLINE — TACK TO ${nextTackStr}`;
+      sub.textContent = `${Math.max(0, Math.round(activeDistToLL))} m to geometric layline (within ${state.llTackLoss}m tack buffer)`;
+      timerVal.textContent = 'TACK NOW';
+      document.getElementById('llKpiLaylineDist').textContent = `At Layline (${Math.max(0, Math.round(activeDistToLL))} m)`;
+    } else {
+      banner.classList.add('status-blue');
+      verdict.textContent = `${activeTackLabel} — ${Math.round(activeDistToLL)} m TO LAYLINE`;
+      sub.textContent = `Hold ${currentTack === 'STBD' ? String(Math.round(stbdHdg)).padStart(3,'0') : String(Math.round(portHdg)).padStart(3,'0')}°T (${Math.round(polar.awa)}° AWA), then tack onto ${nextTackStr}`;
+      timerVal.textContent = formatSec(activeDistToLL / speedMs);
+      document.getElementById('llKpiLaylineDist').textContent = `To Layline: ${Math.round(activeDistToLL)} m`;
+    }
+  }
+
+  // Draw Layline Canvas
+  const canvas = document.getElementById('llCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+
+  const pad = Math.max(distToMark * 0.35, 250);
+  const minX = Math.min(0, B.x) - pad, maxX = Math.max(0, B.x) + pad;
+  const minY = Math.min(0, B.y) - pad, maxY = Math.max(0, B.y) + pad;
+  const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+  const span = Math.max(maxX - minX, maxY - minY, 400);
+  const scale = (Math.min(W, H) * 0.78) / span;
+
+  const toC = (x, y) => ({ x: W / 2 + (x - cx) * scale, y: H / 2 - (y - cy) * scale });
+  const fromC = (px, py) => ({ x: cx + (px - W / 2) / scale, y: cy - (py - H / 2) / scale });
+  llTransform = { fromC };
+
+  const cMark = toC(0, 0), cBoat = toC(B.x, B.y);
+  ctx.strokeStyle = 'rgba(56, 189, 248, 0.09)';
+  ctx.lineWidth = 1;
+  for (let r = 250; r <= 5000; r += 250) {
+    ctx.beginPath(); ctx.arc(cMark.x, cMark.y, r * scale, 0, Math.PI * 2); ctx.stroke();
+  }
+
+  const rayLen = span * 2.5;
+  const cStbdEnd = toC(-uStbd.x * rayLen, -uStbd.y * rayLen);
+  ctx.save(); ctx.strokeStyle = '#10b981'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+  ctx.beginPath(); ctx.moveTo(cMark.x, cMark.y); ctx.lineTo(cStbdEnd.x, cStbdEnd.y); ctx.stroke(); ctx.restore();
+
+  const cPortEnd = toC(-uPort.x * rayLen, -uPort.y * rayLen);
+  ctx.save(); ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 2.5; ctx.setLineDash([8, 6]);
+  ctx.beginPath(); ctx.moveTo(cMark.x, cMark.y); ctx.lineTo(cPortEnd.x, cPortEnd.y); ctx.stroke(); ctx.restore();
+
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 1.5; ctx.setLineDash([3, 5]);
+  ctx.beginPath(); ctx.moveTo(cBoat.x, cBoat.y); ctx.lineTo(cMark.x, cMark.y); ctx.stroke(); ctx.restore();
+
+  if (isUpwindBeat) {
+    ctx.save(); ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(cBoat.x, cBoat.y);
+    if (currentTack === 'STBD' && distToPortLayline > 0) {
+      const cInt = toC(B.x + distToPortLayline * uStbd.x, B.y + distToPortLayline * uStbd.y);
+      ctx.lineTo(cInt.x, cInt.y); ctx.lineTo(cMark.x, cMark.y); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cInt.x, cInt.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText('TACK', cInt.x + 8, cInt.y + 4);
+    } else if (currentTack === 'PORT' && distToStbdLayline > 0) {
+      const cInt = toC(B.x + distToStbdLayline * uPort.x, B.y + distToStbdLayline * uPort.y);
+      ctx.lineTo(cInt.x, cInt.y); ctx.lineTo(cMark.x, cMark.y); ctx.stroke();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(cInt.x, cInt.y, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillText('TACK', cInt.x + 8, cInt.y + 4);
+    } else {
+      ctx.lineTo(cMark.x, cMark.y); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Wind Arrow
+  const wx = W - 52, wy = 52;
+  ctx.fillStyle = 'rgba(15, 25, 41, 0.85)'; ctx.beginPath(); ctx.arc(wx, wy, 34, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#233554'; ctx.stroke();
+  ctx.save(); ctx.translate(wx, wy); ctx.rotate(state.twd * Math.PI / 180);
+  ctx.strokeStyle = '#38bdf8'; ctx.fillStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(0, -20); ctx.lineTo(0, 18); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(0, 22); ctx.lineTo(-6, 12); ctx.lineTo(6, 12); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#e2e8f0'; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText(`TWD ${Math.round(state.twd)}°`, wx, wy + 44); ctx.textAlign = 'left';
+
+  // Mark
+  ctx.fillStyle = '#f59e0b'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(cMark.x, cMark.y, 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#fde68a'; ctx.font = 'bold 12px sans-serif'; ctx.fillText('MARK', cMark.x + 11, cMark.y + 4);
+
+  // Boat
+  ctx.save(); ctx.translate(cBoat.x, cBoat.y); ctx.rotate(state.boat.cog * Math.PI / 180);
+  ctx.fillStyle = '#38bdf8'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(8, 10); ctx.lineTo(0, 6); ctx.lineTo(-8, 10); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
+
+// Canvas Drag Handlers for Sim Mode
+function attachDrag(canvasId, getTransform, refLatFn, refLonFn, setDragging) {
+  const el = document.getElementById(canvasId);
+  const move = (cx, cy) => {
+    const tr = getTransform();
+    if (!tr) return;
+    const rect = el.getBoundingClientRect();
+    const px = (cx - rect.left) * (el.width / rect.width);
+    const py = (cy - rect.top) * (el.height / rect.height);
+    const local = tr.fromC(px, py);
+    const ll = fromLocalXY(local.x, local.y, refLatFn(), refLonFn());
+    state.mode = 'sim';
+    state.boat.lat = ll.lat;
+    state.boat.lon = ll.lon;
+    syncAllInputsFromState();
+    updateAllTabs();
+  };
+  el.addEventListener('mousedown', e => { setDragging(true); move(e.clientX, e.clientY); });
+  window.addEventListener('mousemove', e => { if ((canvasId === 'slCanvas' && slDragging) || (canvasId === 'llCanvas' && llDragging)) move(e.clientX, e.clientY); });
+  window.addEventListener('mouseup', () => { if (slDragging || llDragging) { slDragging = false; llDragging = false; saveAllState(); } });
+  el.addEventListener('touchstart', e => { if (e.touches.length === 1) { setDragging(true); move(e.touches[0].clientX, e.touches[0].clientY); } }, { passive: true });
+  el.addEventListener('touchmove', e => { if (((canvasId === 'slCanvas' && slDragging) || (canvasId === 'llCanvas' && llDragging)) && e.touches.length === 1) move(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+  el.addEventListener('touchend', () => { slDragging = false; llDragging = false; saveAllState(); });
+}
+
+attachDrag('slCanvas', () => slTransform, () => (state.slStbd.lat + state.slPort.lat) / 2, () => (state.slStbd.lon + state.slPort.lon) / 2, v => slDragging = v);
+attachDrag('llCanvas', () => llTransform, () => state.llMark.lat, () => state.llMark.lon, v => llDragging = v);
+
+function updateAllTabs() {
+  updateStartLineTab();
+  updateNextLegWindTab();
+  updateLaylineTab();
+}
+
+loadAllState();
+switchTab(state.activeTab || 'start');
+startGPS();
+setInterval(() => {
+  if (state.activeTab === 'start') updateStartLineTab();
+}, 250);
+</script>
+</body>
+</html>
